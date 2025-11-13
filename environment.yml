@@ -1,0 +1,10 @@
+#name: mean-girls       # to keep if not local conda-venv
+channels:
+  - conda-forge         
+  - defaults
+channel_priority: strict
+dependencies:
+  - python
+  - pip
+  - pip:
+      - -r requirements.txt
