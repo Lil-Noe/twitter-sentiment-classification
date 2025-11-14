@@ -2,3 +2,14 @@
 
 
 [LaTex Report](https://www.overleaf.com/project/68d55148d4da193b9416346f)
+
+
+## Installation
+
+Create and activate a virtual environment (using either `conda` or `venv`).  
+Detailed instructions can be found in this [documentation](docs/Virtual%20environment.md).
+
+From the **project root**, run:
+
+```bash
+pip install -e .

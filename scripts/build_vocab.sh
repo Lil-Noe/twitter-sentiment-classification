@@ -11,21 +11,21 @@
 
 # This script uses GNU-style sed as gsed. 
 # On Mac OS, you are required to install gnu-sed, 
-# either by Conda (already present in environment.yml) or Brew.
+# either by Conda (already present in environment.yml, see docs/) or Brew.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-DATA_DIR="$BASE_DIR/twitter-datasets"
-OUT_DIR="$BASE_DIR/src/word-vectors"
-
+DATA_IN_DIR="$BASE_DIR/data/raw"
+DATA_OUT_DIR="$BASE_DIR/data/intermediate"
+ 
 . "$SCRIPT_DIR/common_sed.sh"
 
-cat "$DATA_DIR/train_pos_full.txt" "$DATA_DIR/train_neg_full.txt" \
+cat "$DATA_IN_DIR/train_pos_full.txt" "$DATA_IN_DIR/train_neg_full.txt" \
     | "$SED" "s/ /\n/g" \
     | grep -v "^\s*$" \
     | sort \
     | uniq -c \
-    > "$OUT_DIR/vocab_full.txt"
+    > "$DATA_OUT_DIR/vocab_full.txt"
