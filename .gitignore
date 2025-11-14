@@ -1,6 +1,14 @@
 # Ignore datasets
 *dataset*/
 
+data/*/
+!data/*/.keep
+data/*/*/
+!data/*/*/.keep
+data/*/*/*/
+!data/*/*/*/.keep
+
+
 #Ignore DS_Store files
 .DS_Store
 
