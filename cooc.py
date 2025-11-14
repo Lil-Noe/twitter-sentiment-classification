@@ -1,16 +1,27 @@
 #!/usr/bin/env python3
+"""
+Builds a word co-occurrence matrix from the Twitter training dataset.
+
+This script loads the vocabulary index from `vocab.pkl`, then scans the positive
+and negative tweet files. For each tweet, it maps tokens to their integer
+indices and records pairwise word co-occurrences within the same tweet. The
+resulting sparse COO matrix is deduplicated and saved to `cooc.pkl` for use in
+count-based NLP methods (e.g., PMI, SVD embeddings).
+"""
+
 from scipy.sparse import coo_matrix
 import numpy as np
 import pickle
+from utils.paths import DATA_RAW, DATA_PROCESSED
 
 
 def main():
-    with open("vocab.pkl", "rb") as f:
+    with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
 
     data, row, col = [], [], []
     counter = 1
-    for fn in ["twitter-datasets/train_pos.txt", "twitter-datasets/train_neg.txt"]:
+    for fn in [DATA_RAW / "twitter-datasets/train_pos.txt", DATA_RAW / "twitter-datasets/train_neg.txt"]:
         with open(fn) as f:
             for line in f:
                 tokens = [vocab.get(t, -1) for t in line.strip().split()]
@@ -27,7 +38,7 @@ def main():
     cooc = coo_matrix((data, (row, col)))
     print("summing duplicates (this can take a while)")
     cooc.sum_duplicates()
-    with open("cooc.pkl", "wb") as f:
+    with open(DATA_PROCESSED / "cooc.pkl", "wb") as f:
         pickle.dump(cooc, f, pickle.HIGHEST_PROTOCOL)
 
 

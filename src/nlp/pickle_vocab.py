@@ -18,7 +18,7 @@ def main():
         for idx, line in enumerate(f):
             vocab[line.strip()] = idx
 
-    with open("vocab.pkl", "wb") as f:
+    with open(DATA_PROCESSED / "vocab.pkl", "wb") as f:
         pickle.dump(vocab, f, pickle.HIGHEST_PROTOCOL)
 
 
