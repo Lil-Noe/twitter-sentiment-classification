@@ -1,5 +1,5 @@
-# Ignore dataset as it is heavy
-dataset/
+# Ignore datasets
+*dataset*/
 
 #Ignore DS_Store files
 .DS_Store
@@ -8,7 +8,7 @@ dataset/
 .venv/
 cvenv/
 # Python caches
-__pycache__/
+**/*__pycache__*/
 *.pyc
 *.pyo
 *.pyd

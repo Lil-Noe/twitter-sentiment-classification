@@ -3,6 +3,25 @@
 
 To use this program, it is recommended to work in a virtual environment and install the required libraries and packages in there.
 
+## With conda
+
+**conda** is a package manager that can create isolated environments, has its own channels and does not depend on *PyPI*. It can also manage non-Python dependencies.
+
+To create a virtual environment **local to the project** that contains all the required dependencies, you can run the following command in a conda prompt when located in the project : 
+```shell
+conda env create -f environment.yml --prefix ./cvenv
+```
+
+### Activation
+To activate it, you may run :
+```shell
+conda activate ./cvenv
+```
+You should see a `(cvenv)` at the beginning of your command line.
+
+To get out of the virtual environment, you can use the command `conda deactivate`
+
+
 ## With venv + pip
 
 **venv** is a module that supports creating virtual environments.  
@@ -35,21 +54,3 @@ pip install -r requirements.txt
 ```
 
 To get out of the virtual environment, you can use the command `deactivate`
-
-## With conda
-
-**conda** is a package manager that can also create isolated environments, has its own channels and does not depend on *PyPI*. It can also manage non-Python dependencies.
-
-To create a virtual environment **local to the project** that contains all the required dependencies, you can run the following command in a conda prompt when located in the project : 
-```shell
-conda env create -f environment.yml --prefix ./cvenv
-```
-
-### Activation
-To activate it, you may run :
-```shell
-conda activate ./cvenv
-```
-You should see a `(cvenv)` at the beginning of your command line.
-
-To get out of the virtual environment, you can use the command `conda deactivate`
