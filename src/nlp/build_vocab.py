@@ -2,12 +2,12 @@
 
 from pathlib import Path
 from collections import Counter
-from utils.paths import DATA_RAW, DATA_INTERMEDIATE
+from utils.paths import DATA_TWITTER, DATA_INTERMEDIATE
 
 def main() -> None:
 
     text_parts: list[str] = []
-    for path in (DATA_RAW / "train_pos_full.txt", DATA_RAW / "train_neg_full.txt"):
+    for path in (DATA_TWITTER / "train_pos_full.txt", DATA_TWITTER / "train_neg_full.txt"):
         text_parts.append(path.read_text(encoding="utf-8"))
 
     words: list[str] = []
