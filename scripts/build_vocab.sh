@@ -17,7 +17,7 @@ DATA_IN_DIR="$BASE_DIR/data/raw"
 DATA_OUT_DIR="$BASE_DIR/data/intermediate"
  
 cat "$DATA_IN_DIR/train_pos_full.txt" "$DATA_IN_DIR/train_neg_full.txt" \
-    | tr ' ' '\n' \
+    | tr -Y '[:space:]' '\n' \
     | grep -v '^[[:space:]]*$' \
     | sort \
     | uniq -c \

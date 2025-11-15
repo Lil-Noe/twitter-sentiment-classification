@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 
 from pathlib import Path
+from utils.paths import DATA_INTERMEDIATE
 
 def main() -> None:
-    script_dir = Path(__file__).resolve().parent
-    base_dir = script_dir.parent
 
-    data_dir = base_dir / "data" / "intermediate"
-    in_path = data_dir / "vocab_full.txt"
-    out_path = data_dir / "vocab_cut.txt"
+    in_path = DATA_INTERMEDIATE / "vocab_full.txt"
+    out_path = DATA_INTERMEDIATE / "vocab_cut.txt"
 
     entries: list[tuple[int, str]] = []
 
@@ -25,15 +23,13 @@ def main() -> None:
             try:
                 count = int(parts[0])
             except ValueError:
-                # ligne foireuse: on ignore
                 continue
 
             word = parts[1]
             if count >= 5:
                 entries.append((count, word))
 
-    # Tri décroissant sur le nombre d'occurrences, comme `sort -rn`
-    entries.sort(key=lambda cw: cw[0], reverse=True)
+    entries.sort(key=lambda cw: (-cw[0], cw[1]))
 
     with out_path.open("w", encoding="utf-8") as f:
         for _, word in entries:
