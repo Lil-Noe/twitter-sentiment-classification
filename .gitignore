@@ -14,12 +14,9 @@ data/*/*/*/
 
 # Ignore virtual environments
 .venv/
-cvenv/
+
 # Python caches
 **/*__pycache__*/
 *.pyc
 *.pyo
 *.pyd
-
-# Local outputs
-results.txt

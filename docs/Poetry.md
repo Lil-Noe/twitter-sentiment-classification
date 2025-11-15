@@ -1,102 +1,65 @@
-# Conda
+# Poetry
 
-Conda is an open source package management system and environment management system for installing multiple versions of software packages and their dependencies and switching easily between them. It works on Linux, OS X and Windows, and was created for Python programs but can package and distribute any software.
+Poetry is a tool for managing Python dependencies and virtual environments. 
+It allows you to declare the libraries your project depends on and it will manage (install/update) them for you. Poetry offers a lockfile to ensure repeatable installs, and can build your project for distribution.
 
-## Anaconda
+Poetry is multi-platform but requires Python 3.9+.
 
-**Anaconda** is a distribution of **Python** that uses the environment and package manager **conda**, along with more than 250 packets and libraries already installed (like *numpy*, *pandas*, *jupyter*, *scipy*, *matplotlib*, etc.).  
-It is heavy and usually not recommended for small local projects.
+## Installation
 
-
-## Miniconda
-
-Miniconda is a miniature installation of **Anaconda** that includes only **conda**, **Python**, the packages they both depend on and a small number of other useful packages.
-
-It is a minimal environment on which you can install packages with the `conda install` command.
-
-To install miniconda, you can run the commands below depending on your OS.
-
-After installing Miniconda with the commands below, restart your terminal so that conda is available, then run:
-
-```bash
-conda --version
+- On **Windows**:
+```powershell
+(Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | python -
 ```
 
-### Windows:
-- Command Prompt:
+- On **Linux/MacOS**:
 ```bash
-curl -L https://repo.anaconda.com/miniconda/Miniconda3-latest-Windows-x86_64.exe -o miniconda.exe
-
-start /wait "" miniconda.exe /InstallationType=JustMe /AddToPath=1 /RegisterPython=1 /S /D=%USERPROFILE%\miniconda3
-
-del miniconda.exe
-```
-- PowerShell:
-```bash
-Invoke-WebRequest `
-  -Uri "https://repo.anaconda.com/miniconda/Miniconda3-latest-Windows-x86_64.exe" `
-  -OutFile "$env:USERPROFILE\miniconda-installer.exe"
-
-Start-Process "$env:USERPROFILE\miniconda-installer.exe" -ArgumentList "/InstallationType=JustMe","/AddToPath=1","/RegisterPython=1","/S","/D=$env:USERPROFILE\Miniconda3" -Wait
-
-& "$env:USERPROFILE\Miniconda3\Scripts\conda.exe" init powershell
+curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-### MacOS:
-- Apple Silicon:
+Close your terminal, then re-open it and verify the installation with:
 ```bash
-mkdir -p "$HOME/miniconda3"
-
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh -O "$HOME/miniconda3/miniconda.sh"
-
-bash "$HOME/miniconda3/miniconda.sh" -b -u -p "$HOME/miniconda3"
-rm "$HOME/miniconda3/miniconda.sh"
-
-"$HOME/miniconda3/bin/conda" init "$(basename "$SHELL")"
-```
-- Intel:
-```bash
-mkdir -p "$HOME/miniconda3"
-
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-x86_64.sh -O "$HOME/miniconda3/miniconda.sh"
-
-bash "$HOME/miniconda3/miniconda.sh" -b -u -p "$HOME/miniconda3"
-rm "$HOME/miniconda3/miniconda.sh"
-
-"$HOME/miniconda3/bin/conda" init "$(basename "$SHELL")"
+poetry --version
 ```
 
-### Linux:
-- x86 :
+## Virtual Environment
+
+Poetry automatically creates and manages a virtual environment for each project.
+
+It can be either activated with:
 ```bash
-mkdir -p "$HOME/miniconda3"
-
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O "$HOME/miniconda3/miniconda.sh"
-
-bash "$HOME/miniconda3/miniconda.sh" -b -u -p "$HOME/miniconda3"
-rm "$HOME/miniconda3/miniconda.sh"
-
-"$HOME/miniconda3/bin/conda" init bash
+poetry shell
 ```
-- AWS Graviton2/ARM64 :
+Or used to run commands without activating it:
 ```bash
-mkdir -p "$HOME/miniconda3"
-
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-aarch64.sh -O "$HOME/miniconda3/miniconda.sh"
-
-bash "$HOME/miniconda3/miniconda.sh" -b -u -p "$HOME/miniconda3"
-rm "$HOME/miniconda3/miniconda.sh"
-
-"$HOME/miniconda3/bin/conda" init bash
+poetry run python main.py
 ```
-- IBMZ/LinuxOne/s390x :
+
+
+## Project Files: `pyproject.toml` and `poetry.lock`.
+
+### [`pyproject.toml`](../pyproject.toml)
+
+This file is the core configuration of the project. It contains:
+- Project metadata (name, version, authors, description…)
+- Dependencies under `[tool.poetry.dependencies]`
+- Development dependencies under `[tool.poetry.group.dev.dependencies]`
+- The build-system configuration (usually Poetry Core)
+
+It can be updated manually or via commands such as:
+
 ```bash
-mkdir -p "$HOME/miniconda3"
+poetry add numpy
+poetry add --group dev pytest
+```
 
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-s390x.sh -O "$HOME/miniconda3/miniconda.sh"
+### [`poetry.lock`](../poetry.lock)
 
-bash "$HOME/miniconda3/miniconda.sh" -b -u -p "$HOME/miniconda3"
-rm "$HOME/miniconda3/miniconda.sh"
+This file is auto-generated by Poetry. It should **never** be edited manually.
 
-"$HOME/miniconda3/bin/conda" init bash
+It stores the exact versions of every dependency and sub-dependency, ensuring the same environment can be recreated on any machine.
+
+Poetry uses it to install the precise versions listed inside it when running:
+```bash
+poetry install
 ```
