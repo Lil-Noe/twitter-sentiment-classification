@@ -1,18 +1,18 @@
 # Mean-Girls Twitter Sentiment Classification
 
-This project aims to predict if a tweet message used to contain a positive :) or negative :( smiley, by considering only the remaining text.
+Predict whether a tweet originally contained a positive :) or negative :( smiley, using only the remaining text.
 
-It is part of EPFL CS-433 Machine Learning course.  
-The authors are Lilian Noé, Esther Barriol and Sophie Urrea.
+This project is part of the EPFL CS-433 Machine Learning course.
+Authors: Lilian Noé, Esther Barriol, Sophie Urrea.
 
-The LaTex Report of the project can be found [here](https://www.overleaf.com/project/68d55148d4da193b9416346f).
+The LaTex report is available [here](https://www.overleaf.com/project/68d55148d4da193b9416346f).
 
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/UcP9Py08)
 
 ## Method
 
-This projects aims to achieve the best classification result.  
-In this sense, it implements the 
+Build a vocabulary of frequent words, compute a word co-occurrence matrix, and train GloVe embeddings from it.
+Represent each tweet by the average of its word embeddings, then train a logistic regression classifier on these tweet-level vectors.
 
 ## Installation
 
@@ -23,28 +23,25 @@ git clone https://github.com/CS-433/project-2-mean_girls.git
 cd project-2-mean_girls.git
 ```
 
-This project uses **Poetry** files to manage Python dependencies.  
-Detailed instructions for Poetry installation can be found in this [documentation](docs/Poetry.md).
-
-From the **project root**, create a virtual environment and install the required packages by running:
+Install dependecies using [**Poetry**](docs/Poetry.md) from the **project root**:
 ```bash
 poetry config virtualenvs.in-project true
 poetry install
 ```
 
-To run a command, use `poetry run` before to run it in the virtual environment:
+Run any Python command inside the virtual environment with:
 ```bash
 poetry run python ...
 ```
 
 ## Dataset
 
-The dataset must be downloaded from the AIcrowd project page:  
+Download the dataset from AIcrowd:  
 https://www.aicrowd.com/challenges/epfl-ml-text-classification/dataset_files
 
-Once downloaded, extract the files into `data/raw/twitter-datasets/`.
+Extract all files into `data/raw/twitter-datasets/`.
 
-The directory should contain:
+The directory must contain:
 - `sample_submission.csv`
 - `train_pos_full.txt`
 - `train_pos.txt`
@@ -52,15 +49,52 @@ The directory should contain:
 - `train_neg.txt`
 - `test_data.txt`
 
-There are both full datasets and suitable subsets to use depending on RAM requirements.
+Tweets are preprocessed so that each word is separated by a whitespace and labels have been removed.
 
-The file `sample_submission.csv` is used to show an example of the expected submission format.
+## Preprocessing
 
-The datasets contain one tweet per line. All tweets in `train_pos.txt`and `train_pos_full.txt` used to contain positive smileys, those of `train_neg.txt` and `train_neg_full.txt` a negative smiley.  
-Additionally, `test_data.txt` contains 10’000 tweets without any labels, each line numbered by the tweet-id.
+### 1. Build the vocabulary
 
-All tweets have already been **pre-processed** so that all words (*tokens*) are separated by a single whitespace. Also, the smileys (*labels*) have been removed.
+Generate vocabulary files:
+```bash
+poetry run python -m tsc.preprocess.vocab.build_vocab
+poetry run python -m tsc.preprocess.vocab.cut_vocab
+poetry run python -m tsc.preprocess.vocab.pickle_vocab
+```
+Vocabulary artifacts are created in `data/intermediate/` and `data/processed/`.
 
+### 2. Build the co-occurrence matrix
+
+```bash
+poetry run python -m tsc.preprocess.cooc
+```
+This produces cooc.pkl in `data/processed/`.
+
+### 3. Train GloVe embeddings
+
+```bash
+poetry run python -m tsc.nlp.glove_solution
+```
+Embeddings are saved in `data/processed/`.
+
+## Training
+
+Train the linear classifier on average word embeddings:
+```bash
+poetry run python -m tsc.train
+```
+This script outputs:  
+- `results/weights.npy`
+- `results/bias.npy`
+
+## Prediction
+
+Generate predictions for `test_data.txt`:
+```bash
+poetry run python -m tsc.predict
+```
+
+This produces a `.csv` file matching the AIcrowd submission format.
 
 
 ## Project Structure
@@ -80,6 +114,8 @@ project-2-mean_girls/
 ├── docs/
 │   └── Poetry.md
 │
+├── results/
+│
 ├── scripts/
 │   ├── build_vocab.sh
 │   └── cut_vocab.sh
@@ -87,7 +123,7 @@ project-2-mean_girls/
 ├── src/
 │   └── tsc/
 │       ├── __init__.py
-│       ├── run.py
+│       ├── predict.py
 │       ├── train.py
 │       │
 │       ├── methods/
@@ -109,6 +145,7 @@ project-2-mean_girls/
 │       │
 │       ├── nlp/
 │       │   ├── __init__.py
+│       │   ├── awe.py
 │       │   ├── glove_solution.py
 │       │   └── glove_template.py
 │       │

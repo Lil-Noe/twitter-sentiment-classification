@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 
 from pathlib import Path
-from utils.paths import DATA_INTERMEDIATE
+from tsc.utils.paths import DATA_INTERMEDIATE
+
 
 def main() -> None:
 
@@ -34,6 +35,7 @@ def main() -> None:
     with out_path.open("w", encoding="utf-8") as f:
         for _, word in entries:
             f.write(word + "\n")
+
 
 if __name__ == "__main__":
     main()

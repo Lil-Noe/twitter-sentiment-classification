@@ -4,7 +4,7 @@
 
 import numpy as np
 from .brfss import sentinels_to_nan, map_12_to_10
-from .utils import (
+from tsc.utils import (
     standardize,
     is_categorical,
     col_get_mode,

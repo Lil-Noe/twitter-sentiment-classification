@@ -1,5 +1,6 @@
 import numpy as np
 
+
 class AverageWordEmbedding:
     """
     Average the word vectors over all words of the tweet.

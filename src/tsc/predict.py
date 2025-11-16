@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 import numpy as np
 import pickle
-from average_word_embedding import AverageWordEmbedding
+from tsc.nlp.awe import AverageWordEmbedding
 
-from utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
-from utils.helpers import create_csv_submission
+from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
+from tsc.utils.helpers import create_csv_submission
+
 
 def main():
 
@@ -17,7 +18,6 @@ def main():
 
     weights = np.load(RESULTS / "weights.npy")
     bias = np.load(RESULTS / "bias.npy")
-
 
     ### Predict on test data
     preds = []
@@ -32,6 +32,7 @@ def main():
             preds.append(pred)
 
     create_csv_submission(range(len(preds)), preds, "predictions.csv")
+
 
 if __name__ == "__main__":
     main()

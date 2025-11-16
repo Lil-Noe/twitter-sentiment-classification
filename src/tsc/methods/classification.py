@@ -2,6 +2,7 @@
 
 import numpy as np
 
+
 # ----------------- Helpers -----------------
 def _sigmoid(z):
     z = np.clip(z, -35, 35)
@@ -19,7 +20,6 @@ def _log_loss(y, tx, w):
 def _log_grad(y, tx, w):
     p = _sigmoid(tx @ w)
     return (tx.T @ (p - y)) / len(y)
-
 
 
 # ----------------- Methods -----------------

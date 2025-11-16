@@ -5,7 +5,7 @@
 import csv
 import numpy as np
 import os
-from utils.paths import RESULTS
+from tsc.utils.paths import RESULTS
 
 
 def load_csv_data(data_path, sub_sample=False):
