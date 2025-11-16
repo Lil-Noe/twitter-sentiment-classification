@@ -26,11 +26,10 @@ poetry --version
 
 Poetry automatically creates and manages a virtual environment for each project.
 
-It can be either activated with:
-```bash
-poetry shell
-```
-Or used to run commands without activating it:
+It can be used by running `poetry run` before each command.  
+This allows poetry to run the commands directly inside the virtual environment.
+
+Here is an example:
 ```bash
 poetry run python main.py
 ```
