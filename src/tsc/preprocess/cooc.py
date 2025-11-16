@@ -12,7 +12,7 @@ count-based NLP methods (e.g., PMI, SVD embeddings).
 from scipy.sparse import coo_matrix
 import numpy as np
 import pickle
-from utils.paths import DATA_RAW, DATA_PROCESSED
+from tsc.utils.paths import DATA_RAW, DATA_PROCESSED
 
 
 def main():
@@ -21,7 +21,10 @@ def main():
 
     data, row, col = [], [], []
     counter = 1
-    for fn in [DATA_RAW / "twitter-datasets/train_pos.txt", DATA_RAW / "twitter-datasets/train_neg.txt"]:
+    for fn in [
+        DATA_RAW / "twitter-datasets/train_pos.txt",
+        DATA_RAW / "twitter-datasets/train_neg.txt",
+    ]:
         with open(fn) as f:
             for line in f:
                 tokens = [vocab.get(t, -1) for t in line.strip().split()]

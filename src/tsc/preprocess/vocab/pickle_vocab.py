@@ -8,8 +8,7 @@ to vocab.pkl using the highest pickle protocol.
 """
 
 import pickle
-from utils.paths import DATA_INTERMEDIATE, DATA_PROCESSED
-
+from tsc.utils.paths import DATA_INTERMEDIATE, DATA_PROCESSED
 
 
 def main():

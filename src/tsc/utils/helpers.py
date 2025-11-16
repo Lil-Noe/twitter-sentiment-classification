@@ -5,6 +5,7 @@
 import csv
 import numpy as np
 import os
+from tsc.utils.paths import RESULTS
 
 
 def load_csv_data(data_path, sub_sample=False):
@@ -66,7 +67,7 @@ def create_csv_submission(ids, y_pred, name):
     if not all(i in [-1, 1] for i in y_pred):
         raise ValueError("y_pred can only contain values -1, 1")
 
-    with open(name, "w", newline="") as csvfile:
+    with open(RESULTS / name, "w", newline="") as csvfile:
         fieldnames = ["Id", "Prediction"]
         writer = csv.DictWriter(csvfile, delimiter=",", fieldnames=fieldnames)
         writer.writeheader()
