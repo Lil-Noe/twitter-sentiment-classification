@@ -1,10 +1,18 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/UcP9Py08)
-
-
-[LaTex Report](https://www.overleaf.com/project/68d55148d4da193b9416346f)
+# Mean-Girls Twitter Sentiment Classification
 
 This project aims to predict if a tweet message used to contain a positive :) or negative :( smiley, by considering only the remaining text.
 
+It is part of EPFL CS-433 Machine Learning course.  
+The authors are Lilian Noé, Esther Barriol and Sophie Urrea.
+
+The LaTex Report of the project can be found [here](https://www.overleaf.com/project/68d55148d4da193b9416346f).
+
+[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/UcP9Py08)
+
+## Method
+
+This projects aims to achieve the best classification result.  
+In this sense, it implements the 
 
 ## Installation
 
@@ -24,14 +32,11 @@ poetry config virtualenvs.in-project true
 poetry install
 ```
 
-You can enter the virtual environment by running: 
-```bash
-poetry shell
-```
-Or run the commands in the virtual environment without entering the shell:
+To run a command, use `poetry run` before to run it in the virtual environment:
 ```bash
 poetry run python ...
 ```
+
 ## Dataset
 
 The dataset must be downloaded from the AIcrowd project page:  
@@ -92,12 +97,20 @@ project-2-mean_girls/
 │       │
 │       ├── preprocess/
 │       │   ├── __init__.py
+│       │   ├── cooc.py
 │       │   ├── pipeline.py
-│       │   └── utils.py
+│       │   ├── utils.py
+│       │   │
+│       │   └── vocab/
+│       │       ├── __init__.py
+│       │       ├── build_vocab.py
+│       │       ├── cut_vocab.py
+│       │       └── pickle_vocab.py
 │       │
 │       ├── nlp/
 │       │   ├── __init__.py
-│       │   └── ...
+│       │   ├── glove_solution.py
+│       │   └── glove_template.py
 │       │
 │       └── utils/
 │           ├── __init__.py

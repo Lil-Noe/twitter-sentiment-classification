@@ -8,6 +8,10 @@ data/*/*/
 data/*/*/*/
 !data/*/*/*/.keep
 
+# Ignore model checkpoints and results
+results/*
+!results/.keep
+
 
 #Ignore DS_Store files
 .DS_Store
