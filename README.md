@@ -2,10 +2,10 @@
 
 Predict whether a tweet originally contained a positive :) or negative :( smiley, using only the remaining text.
 
-This project is part of the EPFL CS-433 Machine Learning course.
+This project is part of the EPFL CS-433 Machine Learning course.  
 Authors: Lilian Noé, Esther Barriol, Sophie Urrea.
 
-The LaTex report is available [here](https://www.overleaf.com/project/68d55148d4da193b9416346f).
+The LaTex report is available [here](https://www.overleaf.com/read/svrxwchfssjf#0ccd5f).
 
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/UcP9Py08)
 
@@ -27,11 +27,6 @@ Install dependecies using [**Poetry**](docs/Poetry.md) from the **project root**
 ```bash
 poetry config virtualenvs.in-project true
 poetry install
-```
-
-Run any Python command inside the virtual environment with:
-```bash
-poetry run python ...
 ```
 
 ## Dataset
@@ -94,7 +89,7 @@ Generate predictions for `test_data.txt`:
 poetry run python -m tsc.predict
 ```
 
-This produces a `.csv` file matching the AIcrowd submission format.
+This produces a `.csv` file in the `results/` folder, matching the AIcrowd submission format.
 
 
 ## Project Structure
@@ -115,10 +110,6 @@ project-2-mean_girls/
 │   └── Poetry.md
 │
 ├── results/
-│
-├── scripts/
-│   ├── build_vocab.sh
-│   └── cut_vocab.sh
 │
 ├── src/
 │   └── tsc/
