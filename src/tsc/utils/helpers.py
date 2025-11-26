@@ -73,3 +73,18 @@ def create_csv_submission(ids, y_pred, name):
         writer.writeheader()
         for r1, r2 in zip(ids, y_pred):
             writer.writerow({"Id": int(r1), "Prediction": int(r2)})
+
+
+def write_csv(path: str, data):
+    """Write a numpy array to a CSV file with a header.
+
+    Args:
+        path (str): Path to the output CSV file.
+        data (List[(text, label)]): list of tuples (text, label).
+    """
+    with open(path, "w", newline="") as csvfile:
+        fieldnames = ["Text", "Label"]
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        writer.writeheader()
+        for text, label in data:
+            writer.writerow({"Text": text, "Label": label})
