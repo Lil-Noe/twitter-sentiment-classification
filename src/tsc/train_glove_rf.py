@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""
-Train Random Forest classifiers on GloVe average embeddings.
-- Charge vocab + embeddings GloVe
-- Encode les tweets train_pos_full / train_neg_full
-- Split train / validation (stratifié)
-- Teste plusieurs configurations de RandomForest
-- Affiche accuracy + F1 sur la validation
-- Sauvegarde le meilleur modèle dans results/ (pickle)
-"""
 
 import pickle
 import numpy as np
@@ -21,7 +12,6 @@ from tsc.utils.metrics import accuracy, f1_score
 
 
 def load_glove_embeddings_and_data():
-    """Charge vocab, embeddings GloVe et encode tous les tweets train."""
     # vocab + embeddings
     with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
@@ -62,7 +52,7 @@ def main():
     )
     print("Train shape:", X_tr.shape, "Val shape:", X_val.shape)
 
-    # quelques configs de RandomForest à tester
+    # configs de RF à tester
     configs = [
         {"n_estimators": 100, "max_depth": None},
         {"n_estimators": 300, "max_depth": None},
@@ -113,7 +103,7 @@ def main():
         f"max_depth={best_cfg[1]} avec F1 = {best_f1:.4f}"
     )
 
-    # ré-entraîner sur tout le dataset avec la meilleure config
+    # re entraîner sur tout le dataset avec la meilleure config
     print("\nRé-entraînement du meilleur RandomForest sur TOUT le dataset...")
     final_rf = RandomForestClassifier(
         n_estimators=best_cfg[0],
@@ -123,7 +113,7 @@ def main():
     )
     final_rf.fit(X, y)
 
-    # sauvegarde du modèle complet
+    # sauvegarde du modele complet
     rf_path = RESULTS / "rf_glove_model.pkl"
     with open(rf_path, "wb") as f:
         pickle.dump(final_rf, f, protocol=pickle.HIGHEST_PROTOCOL)

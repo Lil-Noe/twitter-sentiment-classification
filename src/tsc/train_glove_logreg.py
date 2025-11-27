@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""
-Train Logistic Regression on GloVe average embeddings.
-
-- Charge vocab + embeddings GloVe
-- Encode les tweets train_pos_full / train_neg_full
-- Split train / validation (stratifié)
-- Entraîne une Logistic Regression, affiche accuracy + F1 sur la validation
-- Ré-entraîne sur TOUT le dataset
-- Sauvegarde les poids (weights, bias) dans results/ pour tsc.predict
-"""
-
 import pickle
 import numpy as np
 
@@ -22,7 +11,6 @@ from tsc.utils.metrics import accuracy, f1_score
 
 
 def load_glove_embeddings_and_data():
-    """Charge vocab, embeddings GloVe et encode tous les tweets train."""
     # vocab + embeddings
     with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
@@ -71,7 +59,7 @@ def main():
     # ================================
     # 2) ENTRAÎNEMENT + ÉVAL SUR VAL
     # ================================
-    # (on pourrait tuner C, mais on garde la version simple ici)
+    # (on pourrait tuner C mais on garde la version simple ici)
     logreg = LogisticRegression(
         max_iter=1000,
         random_state=0,
@@ -81,7 +69,7 @@ def main():
 
     # prédiction sur la validation
     val_pred_bin = logreg.predict(X_val)          # 0/1
-    val_pred = np.where(val_pred_bin == 1, 1, -1)  # converti en -1 / 1
+    val_pred = np.where(val_pred_bin == 1, 1, -1)  # converti en -1/1
 
     acc = accuracy(val_pred, y_val)
     f1 = f1_score(val_pred, y_val)

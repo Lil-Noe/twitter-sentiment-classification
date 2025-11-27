@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""
-Train SVM classifiers on GloVe average embeddings.
-- Charge vocab + embeddings GloVe
-- Encode les tweets train_pos_full / train_neg_full
-- Split train / validation (stratifié)
-- Entraîne plusieurs SVM (différents C)
-- Affiche accuracy + F1 sur la validation
-- Sauvegarde le meilleur modèle dans results/ (pickle)
-"""
 
 import pickle
 import numpy as np
@@ -21,7 +12,6 @@ from tsc.utils.metrics import accuracy, f1_score
 
 
 def load_glove_embeddings_and_data():
-    """Charge vocab, embeddings GloVe et encode tous les tweets train."""
     # vocab + embeddings
     with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
@@ -62,7 +52,7 @@ def main():
     )
     print("Train shape:", X_tr.shape, "Val shape:", X_val.shape)
 
-    # grille de C à tester
+    # grille de C a tester
     C_values = [0.01, 0.1, 1.0, 10.0]
     results = {}
 
@@ -96,12 +86,12 @@ def main():
 
     print(f"\nMeilleur SVM: C = {best_C} avec F1 = {best_f1:.4f}")
 
-    # ré-entraîner sur tout le dataset avec le meilleur C
+    # re entraîner sur tout le dataset avec le meilleur C
     print("\nRé-entraînement du meilleur SVM sur TOUT le dataset...")
     final_svm = LinearSVC(C=best_C, random_state=0)
     final_svm.fit(X, y)
 
-    # sauvegarde du modèle complet (pour analyse ou prédiction dédiée SVM)
+    # sauvegarde du modele complet (pour analyse ou prédiction dédiée SVM)
     svm_path = RESULTS / "svm_glove_model.pkl"
     with open(svm_path, "wb") as f:
         pickle.dump(final_svm, f, protocol=pickle.HIGHEST_PROTOCOL)
