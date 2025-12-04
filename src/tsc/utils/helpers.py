@@ -1,4 +1,4 @@
-# src/utils/helpers.py
+# src/tsc/utils/helpers.py
 
 """Some helper functions for project 1."""
 

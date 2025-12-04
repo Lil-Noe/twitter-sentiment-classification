@@ -1,4 +1,4 @@
-# src/utils/validation_split.py
+# src/tsc/preprocess/validation_split.py
 
 """Utilities to split datasets into stratified training and validation sets."""
 

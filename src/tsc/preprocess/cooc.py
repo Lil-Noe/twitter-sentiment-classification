@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+# src/tsc/preprocess/cooc.py¨
+
 """
 Builds a word co-occurrence matrix from the Twitter training dataset.
 

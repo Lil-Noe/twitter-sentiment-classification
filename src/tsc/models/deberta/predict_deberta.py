@@ -1,4 +1,4 @@
-# src/tsc/models/predict_deberta.py
+# src/tsc/models/deberta/predict_deberta.py
 
 import argparse
 from pathlib import Path

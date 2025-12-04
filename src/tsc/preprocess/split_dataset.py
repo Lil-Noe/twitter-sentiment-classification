@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+# src/tsc/preprocess/split_dataset.py
+
 import argparse
 from tsc.utils.paths import DATA_TWITTER, DATA_INTERMEDIATE
 from tsc.preprocess.validation_split import stratified_validation_set

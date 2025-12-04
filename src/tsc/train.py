@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+# src/tsc/train.py
+
 import numpy as np
 import pickle
 from pathlib import Path

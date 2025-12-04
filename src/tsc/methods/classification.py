@@ -1,4 +1,4 @@
-# classification.py
+# src/tsc/methods/classification.py
 
 import numpy as np
 

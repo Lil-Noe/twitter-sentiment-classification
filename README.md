@@ -97,9 +97,9 @@ This produces a `.csv` file in the `results/` folder, matching the AIcrowd submi
 ```text
 project-2-mean_girls/
 ├── README.md
-├── pyproject.toml
-├── poetry.lock
 ├── .gitignore
+├── poetry.lock
+├── pyproject.toml
 │
 ├── data/
 │   ├── intermediate/
@@ -107,6 +107,7 @@ project-2-mean_girls/
 │   └── raw/
 │
 ├── docs/
+│   ├── DeBERTa.md
 │   └── Poetry.md
 │
 ├── results/
@@ -122,11 +123,25 @@ project-2-mean_girls/
 │       │   ├── classification.py
 │       │   └── regression.py
 │       │
+│       ├── models/
+│       │   └── deberta/
+│       │       ├── __init__.py
+│       │       ├── predict_deberta.py
+│       │       └── train_deberta.py
+│       │
+│       ├── nlp/
+│       │   ├── __init__.py
+│       │   ├── awe.py
+│       │   ├── glove_solution.py
+│       │   └── glove_template.py
+│       │
 │       ├── preprocess/
 │       │   ├── __init__.py
 │       │   ├── cooc.py
 │       │   ├── pipeline.py
+│       │   ├── split_dataset.py
 │       │   ├── utils.py
+│       │   ├── validation_split.py
 │       │   │
 │       │   └── vocab/
 │       │       ├── __init__.py
@@ -134,11 +149,6 @@ project-2-mean_girls/
 │       │       ├── cut_vocab.py
 │       │       └── pickle_vocab.py
 │       │
-│       ├── nlp/
-│       │   ├── __init__.py
-│       │   ├── awe.py
-│       │   ├── glove_solution.py
-│       │   └── glove_template.py
 │       │
 │       └── utils/
 │           ├── __init__.py

@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+# src/tsc/nlp/glove_solution.py
+
 from scipy.sparse import *
 import numpy as np
 import pickle

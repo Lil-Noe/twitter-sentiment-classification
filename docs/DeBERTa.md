@@ -21,7 +21,7 @@ poetry run python -m tsc.models.train_deberta
 ```
 
 This script creates a new folder:  
-- `data/processes/deberta_model/`
+- `data/processed/deberta_model/`
 
 This folder contains all the files needed to reload the fine-tuned model:
 ```text
@@ -42,7 +42,7 @@ project-2-mean_girls/
 
 ## Prediction
 
-Generate predictions for `test_data.txt` with DeBERTa model:
+Generate predictions for `test_data.txt` with the fine-tuned DeBERTa model:
 ```bash
 poetry run python -m tsc.models.predict_deberta
 ```

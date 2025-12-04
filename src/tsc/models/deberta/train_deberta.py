@@ -1,4 +1,4 @@
-# src/tsc/models/deberta_train.py
+# src/tsc/models/deberta/train_deberta.py
 
 import argparse
 import pandas as pd

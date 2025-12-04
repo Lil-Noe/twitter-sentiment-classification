@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+# src/tsc/predict.py
+
 import numpy as np
 import pickle
 from tsc.nlp.awe import AverageWordEmbedding

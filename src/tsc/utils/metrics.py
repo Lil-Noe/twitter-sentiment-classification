@@ -1,4 +1,4 @@
-# src/utils/metrics.py
+# src/tsc/utils/metrics.py
 
 import numpy as np
 

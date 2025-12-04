@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# src/tsc/preprocess/vocab/build_vocab.py
 
 from pathlib import Path
 from collections import Counter
