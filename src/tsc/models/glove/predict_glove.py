@@ -1,8 +1,8 @@
-# src/tsc/predict.py
+# src/tsc/models/glove/predict_glove.py
 
 import numpy as np
 import pickle
-from tsc.nlp.awe import AverageWordEmbedding
+from tsc.preprocess.embedding.awe import AverageWordEmbedding
 
 from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
 from tsc.utils.helpers import create_csv_submission
