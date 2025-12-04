@@ -82,9 +82,9 @@ def write_csv(path: str, data):
         path (str): Path to the output CSV file.
         data (List[(text, label)]): list of tuples (text, label).
     """
-    with open(path, "w", newline="") as csvfile:
-        fieldnames = ["Text", "Label"]
+    with open(path, "w", newline="", encoding="utf-8") as csvfile:
+        fieldnames = ["text", "label"]
         writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
         writer.writeheader()
         for text, label in data:
-            writer.writerow({"Text": text, "Label": label})
+            writer.writerow({"text": text, "label": label})

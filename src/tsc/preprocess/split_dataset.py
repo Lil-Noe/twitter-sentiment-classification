@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 import argparse
-import random
-from pathlib import Path
-from tsc.utils.paths import DATA_TWITTER, DATA_PROCESSED
-from tsc.utils.validation_split import stratified_validation_set
+from tsc.utils.paths import DATA_TWITTER, DATA_INTERMEDIATE
+from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.helpers import write_csv
 
 
@@ -24,7 +22,7 @@ def parse_args():
     parser.add_argument(
         "--seed",
         type=int,
-        required=True,
+        default=42,
         help="Random seed for shuffling data.",
     )
     return parser.parse_args()
@@ -44,8 +42,8 @@ def main():
         pos_lines, neg_lines, val_ratio=args.split_ratio, seed=args.seed
     )
 
-    write_csv(DATA_PROCESSED / "tweets_train.csv", train_set)
-    write_csv(DATA_PROCESSED / "tweets_val.csv", val_set)
+    write_csv(DATA_INTERMEDIATE / "tweets_train.csv", train_set)
+    write_csv(DATA_INTERMEDIATE / "tweets_val.csv", val_set)
 
 if __name__ == "__main__":
     main()

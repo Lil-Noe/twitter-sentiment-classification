@@ -146,6 +146,7 @@ project-2-mean_girls/
 │           ├── methods.py
 │           ├── metrics.py
 │           ├── paths.py
+│           ├── split_dataset.py
 │           └── validation_split.py
 ```
 
