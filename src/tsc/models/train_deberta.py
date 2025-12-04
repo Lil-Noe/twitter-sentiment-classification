@@ -39,8 +39,9 @@ def load_datasets(train_csv, val_csv):
 
 # Tokenize datasets using DeBERTa tokenizer
 def tokenize_datasets(train_set, val_set, max_length):
-    tokenizer = AutoTokenizer.from_pretrained("microsoft/deberta-v3-large", use_fast=True)
+    tokenizer = AutoTokenizer.from_pretrained("microsoft/deberta-v3-base", use_fast=True)
     tokenize_fct = partial(tokenizer, padding="max_length", truncation=True, max_length=max_length)
+    print("Tokenizing datasets...\n \n")
 
     train_tokenized = train_set.map(lambda batch: tokenize_fct(batch["text"]), batched=True)
     val_tokenized = val_set.map(lambda batch: tokenize_fct(batch["text"]), batched=True)
@@ -73,7 +74,7 @@ def train(args):
     id2label = {v: k for k, v in label2id.items()}
 
     model = AutoModelForSequenceClassification.from_pretrained(
-        "microsoft/deberta-v3-large",
+        "microsoft/deberta-v3-base",
         num_labels=2,
         id2label=id2label,
         label2id=label2id,
@@ -107,6 +108,7 @@ def train(args):
         compute_metrics=compute_metrics,
     )
 
+    print("Starting training...\n \n")
     trainer.train()
 
     trainer.save_model(DATA_PROCESSED / "deberta_model")
