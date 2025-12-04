@@ -68,15 +68,15 @@ This produces cooc.pkl in `data/processed/`.
 ### 3. Train GloVe embeddings
 
 ```bash
-poetry run python -m tsc.nlp.glove_solution
+poetry run python -m tsc.preprocess.embedding.glove_solution
 ```
 Embeddings are saved in `data/processed/`.
 
 ## Training
 
-Train the linear classifier on average word embeddings:
+Train the random forest classifier on average word embeddings:
 ```bash
-poetry run python -m tsc.train
+poetry run python -m tsc.models.glove.train_glove_rf
 ```
 This script outputs:  
 - `results/weights.npy`
@@ -86,7 +86,7 @@ This script outputs:
 
 Generate predictions for `test_data.txt`:
 ```bash
-poetry run python -m tsc.predict
+poetry run python -m tsc.models.glove.predict_glove
 ```
 
 This produces a `.csv` file in the `results/` folder, matching the AIcrowd submission format.
@@ -103,7 +103,7 @@ project-2-mean_girls/
 │
 ├── data/
 │   ├── intermediate/
-│   └── processed/
+│   ├── processed/
 │   └── raw/
 │
 ├── docs/
@@ -114,34 +114,31 @@ project-2-mean_girls/
 │
 ├── src/
 │   └── tsc/
-│       ├── __init__.py
-│       ├── predict.py
-│       ├── train.py
-│       │
-│       ├── methods/
-│       │   ├── __init__.py
-│       │   ├── classification.py
-│       │   └── regression.py
 │       │
 │       ├── models/
-│       │   └── deberta/
-│       │       ├── __init__.py
-│       │       ├── predict_deberta.py
-│       │       └── train_deberta.py
+│       │   ├── deberta/
+│       │   │   ├── __init__.py
+│       │   │   ├── predict_deberta.py
+│       │   │   └── train_deberta.py
+│       │   │
+│       │   └── glove/
+│       │       ├── predict_glove.py
+│       │       ├── train_glove_logreg.py
+│       │       ├── train_glove_rf.py
+│       │       └── train_glove_svm.py
 │       │
-│       ├── nlp/
-│       │   ├── __init__.py
-│       │   ├── awe.py
-│       │   ├── glove_solution.py
-│       │   └── glove_template.py
 │       │
 │       ├── preprocess/
 │       │   ├── __init__.py
 │       │   ├── cooc.py
-│       │   ├── pipeline.py
 │       │   ├── split_dataset.py
 │       │   ├── utils.py
 │       │   ├── validation_split.py
+│       │   │
+│       │   ├── embedding/
+│       │   │   ├── __init__.py
+│       │   │   ├── awe.py
+│       │   │   └── glove_solution.py
 │       │   │
 │       │   └── vocab/
 │       │       ├── __init__.py
@@ -153,10 +150,7 @@ project-2-mean_girls/
 │       └── utils/
 │           ├── __init__.py
 │           ├── helpers.py
-│           ├── methods.py
 │           ├── metrics.py
-│           ├── paths.py
-│           ├── split_dataset.py
-│           └── validation_split.py
+│           └── paths.py
 ```
 

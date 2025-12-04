@@ -1,12 +1,13 @@
-#!/usr/bin/env python3
+# src/tsc/models/glove/train_glove_logreg.py
+
 import pickle
 import numpy as np
 
 from sklearn.linear_model import LogisticRegression
 
 from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
-from tsc.nlp.awe import AverageWordEmbedding
-from tsc.utils.validation_split import stratified_validation_set
+from tsc.preprocess.embedding.awe import AverageWordEmbedding
+from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.metrics import accuracy, f1_score
 
 

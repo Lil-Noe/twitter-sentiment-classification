@@ -1,4 +1,4 @@
-# src/tsc/nlp/awe.py
+# src/tsc/preprocess/natural_language/awe.py
 
 import numpy as np
 
