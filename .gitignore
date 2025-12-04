@@ -24,3 +24,14 @@ results/*
 *.pyc
 *.pyo
 *.pyd
+
+# Ignore all saved ML models
+*/saved_models/*
+*.pkl
+*.npy
+*.npz
+*.pt
+*.bin
+
+# Ignore HuggingFace caches
+~/.cache/huggingface

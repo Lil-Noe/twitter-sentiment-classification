@@ -1,37 +1,32 @@
 # src/tsc/models/glove/predict_glove.py
 
-import numpy as np
+import argparse
 import pickle
-from tsc.preprocess.embedding.awe import AverageWordEmbedding
+from tsc.models.glove.data import load_glove_test_data
 
-from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
+from tsc.utils.paths import RESULTS
 from tsc.utils.helpers import create_csv_submission
-
 
 def main():
 
-    ### Load vocab, tweet embeddings & classifier params
-    with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
-        vocab = pickle.load(f)
+    # Argument parser to choose model type
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", choices=["logreg", "rf", "svm"], default="rf")
+    args = parser.parse_args()
 
-    embeddings = np.load(DATA_PROCESSED / "embeddings.npy")
-    encoder = AverageWordEmbedding(embeddings, vocab)
+    # Load test data
+    X_test = load_glove_test_data()
 
-    weights = np.load(RESULTS / "weights.npy")
-    bias = np.load(RESULTS / "bias.npy")
+    # Load the appropriate model
+    model_path = RESULTS / f"glove_{args.model}_model.pkl"
+    if not model_path.exists():
+        raise FileNotFoundError(f"The model '{args.model}' does not exist.\n"      )
 
-    ### Predict on test data
-    preds = []
+    with open(model_path, "rb") as f:
+        model = pickle.load(f)
 
-    with open(DATA_TWITTER / "test_data.txt") as f:
-        for line in f:
-            tokens = [t for t in line.strip().split(" ") if t]
-            vec = encoder.encode(tokens)
-
-            score = np.dot(weights, vec) + bias
-            pred = 1 if score >= 0 else -1
-            preds.append(pred)
-
+    # Make predictions
+    preds = model.predict(X_test)
     create_csv_submission(range(len(preds)), preds, "predictions.csv")
 
 
