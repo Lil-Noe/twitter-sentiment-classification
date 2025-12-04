@@ -1,4 +1,4 @@
-# src/tsc/nlp/glove_solution.py
+# src/tsc/preprocess/embedding/glove_embedding.py
 
 from scipy.sparse import *
 import numpy as np

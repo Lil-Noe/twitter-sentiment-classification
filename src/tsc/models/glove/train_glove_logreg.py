@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 from tsc.models.glove.data import load_glove_train_data
-from tsc.utils.paths import RESULTS
+from tsc.utils.paths import GLOVE
 from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -47,7 +47,7 @@ def main():
     logreg_full.fit(X, y_full_bin)
 
     # Save the complete model
-    with open(RESULTS / "glove_logreg_model.pkl", "wb") as f:
+    with open(GLOVE / "saved_models" / "glove_logreg_model.pkl", "wb") as f:
         pickle.dump(logreg_full, f)
 
 

@@ -5,7 +5,7 @@ import pickle
 from sklearn.svm import LinearSVC
 
 from tsc.models.glove.data import load_glove_train_data
-from tsc.utils.paths import RESULTS
+from tsc.utils.paths import GLOVE
 from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -53,7 +53,7 @@ def main():
     final_svm.fit(X, y)
 
     # Save the complete model (for analysis or dedicated SVM prediction)
-    with open(RESULTS / "glove_svm_model.pkl", "wb") as f:
+    with open(GLOVE / "saved_models" / "glove_svm_model.pkl", "wb") as f:
         pickle.dump(final_svm, f)
 
 if __name__ == "__main__":
