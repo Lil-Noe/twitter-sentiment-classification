@@ -68,15 +68,15 @@ This produces cooc.pkl in `data/processed/`.
 ### 3. Train GloVe embeddings
 
 ```bash
-poetry run python -m tsc.nlp.glove_solution
+poetry run python -m tsc.preprocess.embedding.glove_solution
 ```
 Embeddings are saved in `data/processed/`.
 
 ## Training
 
-Train the linear classifier on average word embeddings:
+Train the random forest classifier on average word embeddings:
 ```bash
-poetry run python -m tsc.train
+poetry run python -m tsc.models.glove.train_glove_rf
 ```
 This script outputs:  
 - `results/weights.npy`
@@ -86,7 +86,7 @@ This script outputs:
 
 Generate predictions for `test_data.txt`:
 ```bash
-poetry run python -m tsc.predict
+poetry run python -m tsc.models.glove.predict_glove
 ```
 
 This produces a `.csv` file in the `results/` folder, matching the AIcrowd submission format.

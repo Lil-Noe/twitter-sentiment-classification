@@ -3,7 +3,6 @@
 from scipy.sparse import *
 import numpy as np
 import pickle
-import random
 from tsc.utils.paths import DATA_PROCESSED
 
 
