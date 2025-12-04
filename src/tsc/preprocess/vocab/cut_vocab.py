@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# src/tsc/preprocess/vocab/cut_vocab.py
 
 from pathlib import Path
 from tsc.utils.paths import DATA_INTERMEDIATE

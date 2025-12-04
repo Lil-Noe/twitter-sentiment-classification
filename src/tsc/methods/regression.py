@@ -1,4 +1,4 @@
-# regression.py
+# src/tsc/methods/regression.py
 
 import numpy as np
 

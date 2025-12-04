@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+# src/tsc/preprocess/vocab/pickle_vocab.py
+
 """
 Builds an indexed vocabulary from vocab_cut.txt and saves it as vocab.pkl.
 

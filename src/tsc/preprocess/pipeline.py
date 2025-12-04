@@ -1,4 +1,4 @@
-# src/preprocess/pipeline.py
+# src/tsc/preprocess/pipeline.py
 
 """Contains pipeline used to preprocess data."""
 
