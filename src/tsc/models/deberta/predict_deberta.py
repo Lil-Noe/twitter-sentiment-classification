@@ -13,7 +13,7 @@ from datasets import Dataset
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 from tsc.utils.helpers import create_csv_submission
-from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER
+from tsc.utils.paths import DATA_TWITTER, DEBERTA
 
 
 def parse_args():
@@ -77,9 +77,9 @@ def main():
     args = parse_args()
 
     # Load pretrained model and tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(DATA_PROCESSED / "deberta_model")
+    tokenizer = AutoTokenizer.from_pretrained(DEBERTA / "artifacts")
     model = AutoModelForSequenceClassification.from_pretrained(
-        DATA_PROCESSED / "deberta_model"
+        DEBERTA / "artifacts"
     )
 
     test_set, ids = load_test_dataset()

@@ -15,7 +15,7 @@ from transformers import (
 )
 
 from tsc.utils.metrics import accuracy, f1_score
-from tsc.utils.paths import DATA_PROCESSED, DATA_INTERMEDIATE
+from tsc.utils.paths import DATA_INTERMEDIATE, DEBERTA
 
 
 def parse_args():
@@ -45,7 +45,7 @@ def tokenize_datasets(train_set, val_set, max_length):
     tokenize_fct = partial(
         tokenizer, padding="max_length", truncation=True, max_length=max_length
     )
-    print("Tokenizing datasets...\n \n")
+    print("Tokenizing datasets for DeBERTa...\n \n")
 
     train_tokenized = train_set.map(
         lambda batch: tokenize_fct(batch["text"]), batched=True
@@ -90,14 +90,14 @@ def train(args):
     )
 
     training_args = TrainingArguments(
-        output_dir=DATA_PROCESSED / "deberta_model",
+        output_dir=DEBERTA / "artifacts",
         eval_strategy="steps",
         save_strategy="steps",
         eval_steps=1000,
         save_steps=1000,
         logging_steps=200,
         load_best_model_at_end=True,
-        metric_for_best_model="accuracy",
+        metric_for_best_model="accuracy",  # Optimize for accuracy
         greater_is_better=True,
         learning_rate=args.learning_rate,
         per_device_train_batch_size=args.batch_size,
@@ -117,11 +117,11 @@ def train(args):
         compute_metrics=compute_metrics,
     )
 
-    print("Starting training...\n \n")
+    print("Starting DeBERTa training...\n \n")
     trainer.train()
 
-    trainer.save_model(DATA_PROCESSED / "deberta_model")
-    tokenizer.save_pretrained(DATA_PROCESSED / "deberta_model")
+    trainer.save_model(DEBERTA / "artifacts")
+    tokenizer.save_pretrained(DEBERTA / "artifacts")
 
 
 def main():

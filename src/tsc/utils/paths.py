@@ -14,3 +14,4 @@ RESULTS = ROOT / "results"
 
 GLOVE = TSC / "models" / "glove"
 DEBERTA = TSC / "models" / "deberta"
+DISTILBERT = TSC / "models" / "distilbert"
