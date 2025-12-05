@@ -56,5 +56,6 @@ def main():
     with open(GLOVE / "saved_models" / "glove_svm_model.pkl", "wb") as f:
         pickle.dump(final_svm, f)
 
+
 if __name__ == "__main__":
     main()

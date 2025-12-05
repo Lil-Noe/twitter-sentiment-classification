@@ -36,8 +36,12 @@ def load_test_dataset():
 
 # Tokenize dataset using DeBERTa pretrained tokenizer
 def tokenize_dataset(test_set, tokenizer, max_length):
-    tokenize_fct = partial(tokenizer, padding="max_length", truncation=True, max_length=max_length)
-    test_tokenized = test_set.map(lambda batch: tokenize_fct(batch["text"]), batched=True)
+    tokenize_fct = partial(
+        tokenizer, padding="max_length", truncation=True, max_length=max_length
+    )
+    test_tokenized = test_set.map(
+        lambda batch: tokenize_fct(batch["text"]), batched=True
+    )
 
     # Transform to PyTorch tensors and remove text column
     test_tokenized = test_tokenized.remove_columns(["text"])
@@ -74,7 +78,9 @@ def main():
 
     # Load pretrained model and tokenizer
     tokenizer = AutoTokenizer.from_pretrained(DATA_PROCESSED / "deberta_model")
-    model = AutoModelForSequenceClassification.from_pretrained(DATA_PROCESSED / "deberta_model")
+    model = AutoModelForSequenceClassification.from_pretrained(
+        DATA_PROCESSED / "deberta_model"
+    )
 
     test_set, ids = load_test_dataset()
 

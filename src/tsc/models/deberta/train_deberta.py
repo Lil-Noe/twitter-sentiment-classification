@@ -39,11 +39,17 @@ def load_datasets(train_csv, val_csv):
 
 # Tokenize datasets using DeBERTa tokenizer
 def tokenize_datasets(train_set, val_set, max_length):
-    tokenizer = AutoTokenizer.from_pretrained("microsoft/deberta-v3-base", use_fast=True)
-    tokenize_fct = partial(tokenizer, padding="max_length", truncation=True, max_length=max_length)
+    tokenizer = AutoTokenizer.from_pretrained(
+        "microsoft/deberta-v3-base", use_fast=True
+    )
+    tokenize_fct = partial(
+        tokenizer, padding="max_length", truncation=True, max_length=max_length
+    )
     print("Tokenizing datasets...\n \n")
 
-    train_tokenized = train_set.map(lambda batch: tokenize_fct(batch["text"]), batched=True)
+    train_tokenized = train_set.map(
+        lambda batch: tokenize_fct(batch["text"]), batched=True
+    )
     val_tokenized = val_set.map(lambda batch: tokenize_fct(batch["text"]), batched=True)
 
     # Transform to PyTorch tensors and remove text column
@@ -65,10 +71,13 @@ def compute_metrics(eval_pred):
     }
 
 
-
 def train(args):
-    train_set, val_set = load_datasets(DATA_INTERMEDIATE / "tweets_train.csv", DATA_INTERMEDIATE / "tweets_val.csv")
-    tokenizer, train_tokenized, val_tokenized = tokenize_datasets(train_set, val_set, args.max_length)
+    train_set, val_set = load_datasets(
+        DATA_INTERMEDIATE / "tweets_train.csv", DATA_INTERMEDIATE / "tweets_val.csv"
+    )
+    tokenizer, train_tokenized, val_tokenized = tokenize_datasets(
+        train_set, val_set, args.max_length
+    )
 
     label2id = {"NEG": 0, "POS": 1}
     id2label = {v: k for k, v in label2id.items()}
@@ -81,7 +90,7 @@ def train(args):
     )
 
     training_args = TrainingArguments(
-        output_dir= DATA_PROCESSED / "deberta_model",
+        output_dir=DATA_PROCESSED / "deberta_model",
         eval_strategy="steps",
         save_strategy="steps",
         eval_steps=1000,
@@ -118,6 +127,7 @@ def train(args):
 def main():
     args = parse_args()
     train(args)
+
 
 if __name__ == "__main__":
     main()

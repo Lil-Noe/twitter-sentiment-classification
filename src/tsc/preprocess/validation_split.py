@@ -17,22 +17,19 @@ def stratified_validation_set(pos_set, neg_set, val_ratio=0.01, seed=42):
     rng.shuffle(pos_set)
     rng.shuffle(neg_set)
 
-
     ### Split each set into train and val
 
     # Positive set
     pos_val_size = int(len(pos_set) * val_ratio)
     pos_train_size = len(pos_set) - pos_val_size
     pos_train_set = pos_set[:pos_train_size]
-    pos_val_set = pos_set[pos_train_size :]
+    pos_val_set = pos_set[pos_train_size:]
 
     # Negative set
     neg_val_size = int(len(neg_set) * val_ratio)
     neg_train_size = len(neg_set) - neg_val_size
     neg_train_set = neg_set[:neg_train_size]
-    neg_val_set = neg_set[neg_train_size :]
-
-
+    neg_val_set = neg_set[neg_train_size:]
 
     ### Assign labels and combine sets
 

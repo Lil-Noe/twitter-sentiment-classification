@@ -32,7 +32,6 @@ def parse_args():
 def main():
     args = parse_args()
 
-
     with (DATA_TWITTER / "train_pos_full.txt").open("r", encoding="utf-8") as f:
         pos_lines = [line.rstrip("\n") for line in f if line.strip() != ""]
 
@@ -45,6 +44,7 @@ def main():
 
     write_csv(DATA_INTERMEDIATE / "tweets_train.csv", train_set)
     write_csv(DATA_INTERMEDIATE / "tweets_val.csv", val_set)
+
 
 if __name__ == "__main__":
     main()

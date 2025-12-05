@@ -27,6 +27,9 @@ results/*
 
 # Ignore all saved ML models
 */saved_models/*
+!*/saved_models/.keep
+*/artifacts/*
+!*/artifacts/.keep
 *.pkl
 *.npy
 *.npz

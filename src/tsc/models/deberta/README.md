@@ -35,15 +35,10 @@ TODO
 
 ```text
 deberta/
-├── README.md              # (this file)
-├── predict_deberta.py     # Predict sentiment using a trained DeBERTa model
-├── train_deberta.py       # Train DeBERTa on the dataset
+├── __init__.py                # Makes this directory a Python package
+├── README.md                  # (this file)
+├── predict_deberta.py         # Predict sentiment using a trained DeBERTa model
+├── train_deberta.py           # Train DeBERTa on the dataset
 |
-└── artifacts/             # Folder containing models, tokenizers and checkpoints (ignored)
-│   ├── config.json
-│   ├── pytorch_model.bin
-│   ├── tokenizer.json
-│   ├── tokenizer_config.json
-│   ├── spm.model
-│   └── ...
+└── artifacts/                 # Folder containing trained models and tokenizers (ignored)
 ```

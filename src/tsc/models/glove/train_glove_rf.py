@@ -13,7 +13,7 @@ from tsc.utils.metrics import accuracy, f1_score
 def main():
     # Load data and GloVe embeddings
     X, y = load_glove_train_data()
-    
+
     # Split train / val
     X_tr, y_tr, X_val, y_val = stratified_validation_set(
         X, y, validation_ratio=0.2, seed=0
@@ -80,6 +80,6 @@ def main():
     with open(GLOVE / "saved_models" / "glove_rf_model.pkl", "wb") as f:
         pickle.dump(final_rf, f)
 
+
 if __name__ == "__main__":
     main()
-
