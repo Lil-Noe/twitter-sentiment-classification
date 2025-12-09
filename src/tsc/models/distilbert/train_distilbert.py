@@ -121,8 +121,8 @@ def train(args):
     print("Starting DistilBERT training...\n")
     trainer.train()
 
-    trainer.save_model(DISTILBERT / "artifacts")
-    tokenizer.save_pretrained(DISTILBERT / "artifacts")
+    trainer.save_model(DISTILBERT / "best_model" / "artifacts")
+    tokenizer.save_pretrained(DISTILBERT / "best_model" / "artifacts")
 
 
 def main():

@@ -77,9 +77,9 @@ def main():
     args = parse_args()
 
     # Load pretrained model and tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(DEBERTA / "artifacts")
+    tokenizer = AutoTokenizer.from_pretrained(DEBERTA / "best_model" / "artifacts")
     model = AutoModelForSequenceClassification.from_pretrained(
-        DEBERTA / "artifacts"
+        DEBERTA / "best_model" / "artifacts"
     )
 
     test_set, ids = load_test_dataset()

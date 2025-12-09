@@ -120,8 +120,8 @@ def train(args):
     print("Starting DeBERTa training...\n \n")
     trainer.train()
 
-    trainer.save_model(DEBERTA / "artifacts")
-    tokenizer.save_pretrained(DEBERTA / "artifacts")
+    trainer.save_model(DEBERTA / "best_model" / "artifacts")
+    tokenizer.save_pretrained(DEBERTA / "best_model" / "artifacts")
 
 
 def main():

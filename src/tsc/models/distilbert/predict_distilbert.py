@@ -73,9 +73,9 @@ def main():
     args = parse_args()
 
     # Load pretrained model and tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(DISTILBERT / "artifacts")
+    tokenizer = AutoTokenizer.from_pretrained(DISTILBERT / "best_model" / "artifacts")
     model = AutoModelForSequenceClassification.from_pretrained(
-        DISTILBERT / "artifacts"
+        DISTILBERT / "best_model" / "artifacts"
     )
 
     test_set, ids = load_test_dataset()
