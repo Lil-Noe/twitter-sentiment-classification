@@ -17,8 +17,8 @@ def parse_args():
     parser.add_argument(
         "--split-ratio",
         type=float,
-        default=0.01,
-        help="Fraction of data to use for splitting (default: 0.01).",
+        default=0.02,
+        help="Fraction of data to use for splitting (default: 0.02).",
     )
     parser.add_argument(
         "--seed",

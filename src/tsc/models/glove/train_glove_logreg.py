@@ -17,7 +17,7 @@ def main():
 
     # Split train / val
     X_tr, y_tr, X_val, y_val = stratified_validation_set(
-        X, y, validation_ratio=0.2, seed=0
+        X, y, validation_ratio=0.02, seed=0
     )
 
     # Binarize labels for logistic regression
