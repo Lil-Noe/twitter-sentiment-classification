@@ -12,26 +12,26 @@ from tsc.utils.metrics import accuracy, f1_score
 
 
 def load_glove_embeddings_and_data():
-    # vocab + embeddings
+    # Load vocab + embeddings
     with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
+
     embeddings = np.load(DATA_PROCESSED / "embeddings.npy")
     encoder = AverageWordEmbedding(embeddings, vocab)
 
-    X_list = []
-    y_list = []
+    X_list, y_list = [], []
 
-    # tweets négatifs
+    # Negative tweets
     with open(DATA_TWITTER / "train_neg_full.txt", encoding="utf-8") as fneg:
         for line in fneg:
-            tokens = [t for t in line.rstrip("\n").split(" ") if t]
+            tokens = [t for t in line.strip().split(" ") if t]
             X_list.append(encoder.encode(tokens))
             y_list.append(-1)
 
-    # tweets positifs
+    # Positive tweets
     with open(DATA_TWITTER / "train_pos_full.txt", encoding="utf-8") as fpos:
         for line in fpos:
-            tokens = [t for t in line.rstrip("\n").split(" ") if t]
+            tokens = [t for t in line.strip().split(" ") if t]
             X_list.append(encoder.encode(tokens))
             y_list.append(1)
 
@@ -47,60 +47,44 @@ def main():
     print("Data shape:", X.shape, "Labels shape:", y.shape)
 
     # ================================
-    # 1) TRAIN / VALIDATION SPLIT
+    # 1) STRATIFIED TRAIN / VAL SPLIT
     # ================================
     X_tr, y_tr, X_val, y_val = stratified_validation_set(
-        X, y, validation_ratio=0.2, seed=0
+        X, y, val_ratio=0.2, seed=0
     )
     print("Train shape:", X_tr.shape, "Val shape:", X_val.shape)
 
-    # labels binaires {0,1} pour scikit-learn
-    y_tr_bin = (y_tr == 1).astype(int)
-
     # ================================
-    # 2) ENTRAÎNEMENT + ÉVAL SUR VAL
+    # 2) TRAIN + EVAL ON VALIDATION
     # ================================
-    # (on pourrait tuner C mais on garde la version simple ici)
     logreg = LogisticRegression(
         max_iter=1000,
-        random_state=0,
         solver="liblinear",
+        random_state=0,
     )
-    logreg.fit(X_tr, y_tr_bin)
 
-    # prédiction sur la validation
-    val_pred_bin = logreg.predict(X_val)          # 0/1
-    val_pred = np.where(val_pred_bin == 1, 1, -1)  # converti en -1/1
+    logreg.fit(X_tr, y_tr)
+
+    val_pred = logreg.predict(X_val)
 
     acc = accuracy(val_pred, y_val)
     f1 = f1_score(val_pred, y_val)
 
-    print("\n=== Logistic Regression (GloVe) – Validation ===")
+    print("\n=== Logistic Regression (GloVe) — Validation ===")
     print(f"Accuracy (val): {acc:.4f}")
     print(f"F1-score (val): {f1:.4f}")
 
     # ================================
-    # 3) ENTRAÎNEMENT FINAL SUR TOUT
+    # 3) FINAL TRAIN ON FULL DATA
     # ================================
     print("\nTraining final Logistic Regression on FULL dataset...")
-    y_bin_full = (y == 1).astype(int)
+    logreg.fit(X, y)
 
-    logreg_full = LogisticRegression(
-        max_iter=1000,
-        random_state=0,
-        solver="liblinear",
-    )
-    logreg_full.fit(X, y_bin_full)
+    model_path = RESULTS / "logreg_glove_model.pkl"
+    with open(model_path, "wb") as f:
+        pickle.dump(logreg, f, protocol=pickle.HIGHEST_PROTOCOL)
 
-    weights = logreg_full.coef_[0]
-    bias = logreg_full.intercept_[0]
-
-    # sauvegarde pour tsc.predict
-    np.save(RESULTS / "weights.npy", weights)
-    np.save(RESULTS / "bias.npy", bias)
-
-    print("\n=== Logistic Regression (GloVe) – Final model ===")
-    print(f"Weights shape: {weights.shape}, Bias: {bias}")
+    print("Final model saved to:", model_path)
 
 
 if __name__ == "__main__":

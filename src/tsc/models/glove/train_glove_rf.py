@@ -12,26 +12,26 @@ from tsc.utils.metrics import accuracy, f1_score
 
 
 def load_glove_embeddings_and_data():
-    # vocab + embeddings
+    """Load GloVe embeddings and encode tweets using average word embeddings."""
     with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
+
     embeddings = np.load(DATA_PROCESSED / "embeddings.npy")
     encoder = AverageWordEmbedding(embeddings, vocab)
 
-    X_list = []
-    y_list = []
+    X_list, y_list = [], []
 
-    # tweets négatifs
+    # Negative tweets
     with open(DATA_TWITTER / "train_neg_full.txt", encoding="utf-8") as fneg:
         for line in fneg:
-            tokens = [t for t in line.rstrip("\n").split(" ") if t]
+            tokens = [t for t in line.strip().split(" ") if t]
             X_list.append(encoder.encode(tokens))
             y_list.append(-1)
 
-    # tweets positifs
+    # Positive tweets
     with open(DATA_TWITTER / "train_pos_full.txt", encoding="utf-8") as fpos:
         for line in fpos:
-            tokens = [t for t in line.rstrip("\n").split(" ") if t]
+            tokens = [t for t in line.strip().split(" ") if t]
             X_list.append(encoder.encode(tokens))
             y_list.append(1)
 
@@ -46,13 +46,15 @@ def main():
     X, y = load_glove_embeddings_and_data()
     print("Data shape:", X.shape, "Labels shape:", y.shape)
 
-    # split train / val
+    # ================================
+    # Train / validation split
+    # ================================
     X_tr, y_tr, X_val, y_val = stratified_validation_set(
-        X, y, validation_ratio=0.2, seed=0
+        X, y, val_ratio=0.2, seed=0
     )
-    print("Train shape:", X_tr.shape, "Val shape:", X_val.shape)
+    print("Train shape:", X_tr.shape, "Validation shape:", X_val.shape)
 
-    # configs de RF à tester
+    # Random Forest configurations to test
     configs = [
         {"n_estimators": 100, "max_depth": None},
         {"n_estimators": 300, "max_depth": None},
@@ -62,49 +64,56 @@ def main():
     results = {}
     best_f1 = -1.0
     best_cfg = None
-    best_model = None
 
     for cfg in configs:
-        n_est = cfg["n_estimators"]
-        mdepth = cfg["max_depth"]
+        n_estimators = cfg["n_estimators"]
+        max_depth = cfg["max_depth"]
 
-        print(f"\n=== RandomForest (n_estimators={n_est}, max_depth={mdepth}) ===")
+        print(
+            f"\n=== Random Forest "
+            f"(n_estimators={n_estimators}, max_depth={max_depth}) ==="
+        )
+
         clf = RandomForestClassifier(
-            n_estimators=n_est,
-            max_depth=mdepth,
+            n_estimators=n_estimators,
+            max_depth=max_depth,
             n_jobs=-1,
             random_state=0,
         )
+
         clf.fit(X_tr, y_tr)
         y_pred = clf.predict(X_val)
 
         acc = accuracy(y_pred, y_val)
         f1 = f1_score(y_pred, y_val)
 
-        print(f"Accuracy (val): {acc:.4f}")
-        print(f"F1-score (val): {f1:.4f}")
+        print(f"Validation accuracy: {acc:.4f}")
+        print(f"Validation F1-score: {f1:.4f}")
 
-        results[(n_est, mdepth)] = (acc, f1)
+        results[(n_estimators, max_depth)] = (acc, f1)
 
         if f1 > best_f1:
             best_f1 = f1
-            best_cfg = (n_est, mdepth)
-            best_model = clf
+            best_cfg = (n_estimators, max_depth)
 
-    print("\n=== Résumé RandomForest (GloVe) sur la validation ===")
-    for (n_est, mdepth), (acc, f1) in results.items():
+    print("\n=== Random Forest summary (validation) ===")
+    for (n_estimators, max_depth), (acc, f1) in results.items():
         print(
-            f"n_estimators={n_est:3d}, max_depth={str(mdepth):>4} | "
-            f"acc = {acc:.4f} | F1 = {f1:.4f}"
+            f"n_estimators={n_estimators:3d}, "
+            f"max_depth={str(max_depth):>4} | "
+            f"acc={acc:.4f} | F1={f1:.4f}"
         )
 
     print(
-        f"\nMeilleur RF: n_estimators={best_cfg[0]}, "
-        f"max_depth={best_cfg[1]} avec F1 = {best_f1:.4f}"
+        f"\nBest Random Forest: n_estimators={best_cfg[0]}, "
+        f"max_depth={best_cfg[1]} (F1={best_f1:.4f})"
     )
 
-    # re entraîner sur tout le dataset avec la meilleure config
-    print("\nRé-entraînement du meilleur RandomForest sur TOUT le dataset...")
+    # ================================
+    # Final training on full dataset
+    # ================================
+    print("\nTraining final Random Forest on the full dataset...")
+
     final_rf = RandomForestClassifier(
         n_estimators=best_cfg[0],
         max_depth=best_cfg[1],
@@ -113,14 +122,12 @@ def main():
     )
     final_rf.fit(X, y)
 
-    # sauvegarde du modele complet
-    rf_path = RESULTS / "rf_glove_model.pkl"
-    with open(rf_path, "wb") as f:
+    model_path = RESULTS / "rf_glove_model.pkl"
+    with open(model_path, "wb") as f:
         pickle.dump(final_rf, f, protocol=pickle.HIGHEST_PROTOCOL)
 
-    print("Modèle RandomForest final sauvegardé dans:", rf_path)
+    print("Final model saved to:", model_path)
 
 
 if __name__ == "__main__":
     main()
-
