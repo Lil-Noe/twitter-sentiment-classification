@@ -20,7 +20,7 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/CS-433/project-2-mean_girls.git
-cd project-2-mean_girls.git
+cd project-2-mean_girls
 ```
 
 Install dependecies using [**Poetry**](docs/Poetry.md) from the **project root**:
