@@ -12,6 +12,7 @@ from transformers import (
     AutoModelForSequenceClassification,
     TrainingArguments,
     Trainer,
+    DataCollatorWithPadding,
 )
 
 from tsc.utils.metrics import accuracy, f1_score
@@ -43,7 +44,7 @@ def tokenize_datasets(train_set, val_set, max_length):
         "microsoft/deberta-v3-base", use_fast=True
     )
     tokenize_fct = partial(
-        tokenizer, padding="max_length", truncation=True, max_length=max_length
+        tokenizer, truncation=True, max_length=max_length
     )
     print("Tokenizing datasets for DeBERTa...\n \n")
 
@@ -79,11 +80,16 @@ def train(args):
         train_set, val_set, args.max_length
     )
 
+    data_collator = DataCollatorWithPadding(
+        tokenizer=tokenizer,
+        pad_to_multiple_of=8,
+    )
+
     label2id = {"NEG": 0, "POS": 1}
     id2label = {v: k for k, v in label2id.items()}
 
     model = AutoModelForSequenceClassification.from_pretrained(
-        "microsoft/deberta-v3-base",
+        "microsoft/deberta-v3-large",
         num_labels=2,
         id2label=id2label,
         label2id=label2id,
@@ -91,21 +97,30 @@ def train(args):
 
     training_args = TrainingArguments(
         output_dir=DEBERTA / "artifacts",
-        eval_strategy="steps",
-        save_strategy="steps",
-        eval_steps=1000,
-        save_steps=1000,
+        eval_strategy='steps',
+        save_strategy='steps',
+        eval_steps=10000,
+        save_steps=20000,
         logging_steps=200,
         load_best_model_at_end=True,
-        metric_for_best_model="accuracy",  # Optimize for accuracy
+        metric_for_best_model='accuracy',  # Optimize for accuracy
         greater_is_better=True,
-        learning_rate=args.learning_rate,
-        per_device_train_batch_size=args.batch_size,
-        per_device_eval_batch_size=args.batch_size * 2,
-        num_train_epochs=args.num_epochs,
+        learning_rate=2e-5,
+        per_device_train_batch_size=64,
+        per_device_eval_batch_size=64,
+        num_train_epochs=1,
         warmup_ratio=0.1,
         weight_decay=0.01,
-        fp16=torch.cuda.is_available(),
+
+        bf16=True,         
+        tf32=True,
+        report_to='none',
+        optim="adamw_torch_fused",
+        dataloader_num_workers=4,
+        dataloader_pin_memory=True,
+        gradient_accumulation_steps=1,
+        group_by_length=False,
+        disable_tqdm=True
     )
 
     trainer = Trainer(
@@ -114,6 +129,7 @@ def train(args):
         train_dataset=train_tokenized,
         eval_dataset=val_tokenized,
         tokenizer=tokenizer,
+        data_collator=data_collator,
         compute_metrics=compute_metrics,
     )
 
