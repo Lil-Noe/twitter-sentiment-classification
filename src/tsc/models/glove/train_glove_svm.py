@@ -1,17 +1,16 @@
 # src/tsc/models/glove/train_glove_svm.py
 
 import pickle
-
+import numpy as np
 from sklearn.svm import LinearSVC
 
-from tsc.models.glove.data import load_glove_train_data
-from tsc.utils.paths import GLOVE
+from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
+from tsc.preprocess.embedding.awe import AverageWordEmbedding
 from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.metrics import accuracy, f1_score
 
 
 def load_glove_embeddings_and_data():
-    """Load GloVe embeddings and encode tweets using average word embeddings."""
     with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
 
@@ -20,14 +19,12 @@ def load_glove_embeddings_and_data():
 
     X_list, y_list = [], []
 
-    # Negative tweets
     with open(DATA_TWITTER / "train_neg_full.txt", encoding="utf-8") as fneg:
         for line in fneg:
             tokens = [t for t in line.strip().split(" ") if t]
             X_list.append(encoder.encode(tokens))
             y_list.append(-1)
 
-    # Positive tweets
     with open(DATA_TWITTER / "train_pos_full.txt", encoding="utf-8") as fpos:
         for line in fpos:
             tokens = [t for t in line.strip().split(" ") if t]
@@ -36,62 +33,122 @@ def load_glove_embeddings_and_data():
 
     X = np.vstack(X_list)
     y = np.array(y_list)
-
     return X, y
 
 
 def main():
-    # Load data and GloVe embeddings
-    X, y = load_glove_train_data()
+    seed = 0
+    val_ratio = 0.2
 
-    # ================================
-    # Train / validation split
-    # ================================
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(
-        X, y, val_ratio=0.2, seed=0
-    )
-    print("Train shape:", X_tr.shape, "Validation shape:", X_val.shape)
+    search_train_size = 500_000
+    search_val_size = 200_000
 
-    # Values of C to evaluate
-    C_values = [0.01, 0.1, 1.0, 10.0]
+    print("Loading data and GloVe embeddings...")
+    X, y = load_glove_embeddings_and_data()
+    print(f"Data shape: {X.shape} | Labels shape: {y.shape}")
+
+    X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=val_ratio, seed=seed)
+    print(f"Train shape: {X_tr.shape} | Validation shape: {X_val.shape}")
+
+    if search_train_size is not None:
+        rng = np.random.default_rng(seed)
+
+        tr_idx = rng.choice(len(X_tr), size=search_train_size, replace=False)
+        val_idx = rng.choice(len(X_val), size=search_val_size, replace=False)
+
+        X_tr_s = X_tr[tr_idx]
+        y_tr_s = y_tr[tr_idx]
+        X_val_s = X_val[val_idx]
+        y_val_s = y_val[val_idx]
+
+        print(f"Search-train shape: {X_tr_s.shape} | Search-val shape: {X_val_s.shape}")
+        print(
+            "Search-val label distribution:",
+            np.mean(y_val_s == 1),
+            np.mean(y_val_s == -1),
+        )
+    else:
+        X_tr_s, y_tr_s, X_val_s, y_val_s = X_tr, y_tr, X_val, y_val
+
+    C_values = [1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2]
+    losses = ["hinge", "squared_hinge"]
+
     results = {}
-
     best_acc = -1.0
+    best_f1 = -1.0
+    best_loss = None
     best_C = None
 
-    for C in C_values:
-        print(f"\n=== Linear SVM (C={C}) ===")
+    # Hyperparameter search (loss, C) - selection by ACCURACY
+    for loss in losses:
+        for C in C_values:
+            print(f"\n=== LinearSVC (loss={loss}, C={C:g}) ===")
 
-        clf = LinearSVC(C=C, random_state=0)
-        clf.fit(X_tr, y_tr)
+            clf = LinearSVC(
+                C=C,
+                loss=loss,
+                random_state=seed,
+                max_iter=5000,
+            )
+            clf.fit(X_tr_s, y_tr_s)
 
-        y_pred = clf.predict(X_val)
+            y_pred = clf.predict(X_val_s)
 
-        acc = accuracy(y_pred, y_val)
-        f1 = f1_score(y_pred, y_val)
+            print(
+                "Val label distribution:",
+                np.mean(y_val_s == 1),
+                np.mean(y_val_s == -1),
+            )
+            print(
+                "Val pred distribution:",
+                np.mean(y_pred == 1),
+                np.mean(y_pred == -1),
+            )
 
-        print(f"Validation accuracy: {acc:.4f}")
-        print(f"Validation F1-score: {f1:.4f}")
+            acc = accuracy(y_pred, y_val_s)
+            f1 = f1_score(y_pred, y_val_s)
 
-        results[C] = (acc, f1)
+            print(f"Validation accuracy: {acc:.4f}")
+            print(f"Validation F1-score: {f1:.4f}")
 
-        if acc > best_acc:
-            best_acc = acc
-            best_C = C
+            results[(loss, C)] = (acc, f1)
 
-    print("\n=== Linear SVM summary (validation) ===")
-    for C in C_values:
-        acc, f1 = results[C]
-        print(f"C={C:5} | acc={acc:.4f} | F1={f1:.4f}")
+            # Select by accuracy. If tie, prefer smaller C (stronger regularization).
+            if (acc > best_acc) or (acc == best_acc and (best_C is None or C < best_C)):
+                best_acc = acc
+                best_f1 = f1
+                best_loss = loss
+                best_C = C
 
-    print(f"\nBest Linear SVM: C={best_C} (F1={best_f1:.4f})")
+    print("\n=== LinearSVC summary (validation) ===")
+    for loss in losses:
+        for C in C_values:
+            acc, f1 = results[(loss, C)]
+            print(f"loss={loss:13s} | C={C:9.3g} | acc={acc:.4f} | F1={f1:.4f}")
 
-    # ================================
-    # Final training on full dataset
-    # ================================
-    print("\nTraining final Linear SVM on the full dataset...")
+    best_pairs = [(loss, C) for (loss, C), (acc, _) in results.items() if acc == best_acc]
+    best_pairs = sorted(best_pairs, key=lambda x: x[1])
 
-    final_svm = LinearSVC(C=best_C, random_state=0)
+    if len(best_pairs) > 1:
+        print(
+            f"\nBest LinearSVC (by accuracy): tie at acc={best_acc:.4f} for {best_pairs}. "
+            f"Using loss={best_loss}, C={best_C:g} (smallest C)."
+        )
+
+    print(
+        f"\nBest LinearSVC (by accuracy): loss={best_loss} | C={best_C:g} | "
+        f"acc={best_acc:.4f} | F1={best_f1:.4f}"
+    )
+
+    # Final training on full dataset (best accuracy hyperparams)
+    print("\nTraining final LinearSVC on the full dataset...")
+
+    final_svm = LinearSVC(
+        C=best_C,
+        loss=best_loss,
+        random_state=seed,
+        max_iter=5000,
+    )
     final_svm.fit(X, y)
 
     model_path = RESULTS / "svm_glove_model.pkl"
