@@ -1,10 +1,13 @@
 # src/tsc/models/glove/predict_glove.py
 
+import argparse
 import pickle
+from tsc.models.glove.data import load_glove_test_data
+
 import numpy as np
 
 from tsc.preprocess.embedding.awe import AverageWordEmbedding
-from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
+from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS, GLOVE
 from tsc.utils.helpers import create_csv_submission
 
 
@@ -15,8 +18,8 @@ def main():
     with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
         vocab = pickle.load(f)
 
-    embeddings = np.load(DATA_PROCESSED / "embeddings.npy")
-    encoder = AverageWordEmbedding(embeddings, vocab)
+    # Load test data
+    X_test = load_glove_test_data()
 
     # ================================
     # 2) LOAD TRAINED MODEL

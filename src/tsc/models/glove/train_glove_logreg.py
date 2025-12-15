@@ -5,8 +5,8 @@ import numpy as np
 
 from sklearn.linear_model import LogisticRegression
 
-from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
-from tsc.preprocess.embedding.awe import AverageWordEmbedding
+from tsc.models.glove.data import load_glove_train_data
+from tsc.utils.paths import GLOVE
 from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -42,9 +42,8 @@ def load_glove_embeddings_and_data():
 
 
 def main():
-    print("Loading data and GloVe embeddings...")
-    X, y = load_glove_embeddings_and_data()
-    print("Data shape:", X.shape, "Labels shape:", y.shape)
+    # Load data and GloVe embeddings
+    X, y = load_glove_train_data()
 
     # ================================
     # 1) STRATIFIED TRAIN / VAL SPLIT
@@ -52,7 +51,6 @@ def main():
     X_tr, y_tr, X_val, y_val = stratified_validation_set(
         X, y, val_ratio=0.2, seed=0
     )
-    print("Train shape:", X_tr.shape, "Val shape:", X_val.shape)
 
     # ================================
     # 2) TRAIN + EVAL ON VALIDATION

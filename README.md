@@ -68,7 +68,7 @@ This produces cooc.pkl in `data/processed/`.
 ### 3. Train GloVe embeddings
 
 ```bash
-poetry run python -m tsc.preprocess.embedding.glove_solution
+poetry run python -m tsc.preprocess.embedding.glove_embedding
 ```
 Embeddings are saved in `data/processed/`.
 
@@ -78,9 +78,7 @@ Train the random forest classifier on average word embeddings:
 ```bash
 poetry run python -m tsc.models.glove.train_glove_rf
 ```
-This script outputs:  
-- `results/weights.npy`
-- `results/bias.npy`
+This script saves the model in `saved_models/glove_rf_model.pkl`.
 
 ## Prediction
 

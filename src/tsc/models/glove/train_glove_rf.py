@@ -1,12 +1,11 @@
 # src/tsc/models/glove/train_glove_rf.py
 
 import pickle
-import numpy as np
 
 from sklearn.ensemble import RandomForestClassifier
 
-from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
-from tsc.preprocess.embedding.awe import AverageWordEmbedding
+from tsc.models.glove.data import load_glove_train_data
+from tsc.utils.paths import GLOVE
 from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -42,9 +41,8 @@ def load_glove_embeddings_and_data():
 
 
 def main():
-    print("Loading data and GloVe embeddings...")
-    X, y = load_glove_embeddings_and_data()
-    print("Data shape:", X.shape, "Labels shape:", y.shape)
+    # Load data and GloVe embeddings
+    X, y = load_glove_train_data()
 
     # ================================
     # Train / validation split
@@ -62,7 +60,7 @@ def main():
     ]
 
     results = {}
-    best_f1 = -1.0
+    best_acc = -1.0
     best_cfg = None
 
     for cfg in configs:
