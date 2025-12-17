@@ -3,11 +3,14 @@
 import pickle
 import numpy as np
 from sklearn.svm import LinearSVC
+import matplotlib.pyplot as plt
+
 
 from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
 from tsc.preprocess.embedding.awe import AverageWordEmbedding
 from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.metrics import accuracy, f1_score
+
 
 
 def load_glove_embeddings_and_data():
@@ -125,6 +128,32 @@ def main():
         for C in C_values:
             acc, f1 = results[(loss, C)]
             print(f"loss={loss:13s} | C={C:9.3g} | acc={acc:.4f} | F1={f1:.4f}")
+    # ===== Plot: C tuning curves for each loss =====
+    for loss in losses:
+        Cs = np.array(C_values, dtype=float)
+        accs = np.array([results[(loss, C)][0] for C in C_values])
+        f1s  = np.array([results[(loss, C)][1] for C in C_values])
+
+        plt.figure()
+        plt.plot(np.log10(Cs), accs, marker='o', label='Accuracy')
+        plt.plot(np.log10(Cs), f1s,  marker='o', label='F1')
+
+        # mark best for this loss (by accuracy)
+        i_best = int(np.argmax(accs))
+        plt.scatter(np.log10(Cs[i_best]), accs[i_best], s=80, marker='x', label='Best (acc)')
+
+        plt.xlabel('log10(C)')
+        plt.ylabel('Validation score')
+        plt.title(f'GloVe + LinearSVC: effect of regularization ({loss})')
+        plt.grid(True)
+        plt.legend()
+        plt.tight_layout()
+
+        plot_path = RESULTS / f"glove_svm_C_tuning_{loss}.png"
+        plt.savefig(plot_path, dpi=200)
+        plt.close()
+        print("Saved plot:", plot_path)
+
 
     best_pairs = [(loss, C) for (loss, C), (acc, _) in results.items() if acc == best_acc]
     best_pairs = sorted(best_pairs, key=lambda x: x[1])
