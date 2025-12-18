@@ -1,16 +1,18 @@
 # src/tsc/models/deberta/predict_deberta.py
 
 import argparse
-from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 from functools import partial
 
 from datasets import Dataset
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, DataCollatorWithPadding
+from transformers import (
+    AutoTokenizer,
+    AutoModelForSequenceClassification,
+    DataCollatorWithPadding,
+)
 
 from tsc.utils.helpers import create_csv_submission
 from tsc.utils.paths import DATA_TWITTER, DEBERTA
@@ -36,9 +38,7 @@ def load_test_dataset():
 
 # Tokenize dataset using DeBERTa pretrained tokenizer
 def tokenize_dataset(test_set, tokenizer, max_length):
-    tokenize_fct = partial(
-        tokenizer, truncation=True, max_length=max_length
-    )
+    tokenize_fct = partial(tokenizer, truncation=True, max_length=max_length)
     test_tokenized = test_set.map(
         lambda batch: tokenize_fct(batch["text"]), batched=True
     )
@@ -56,9 +56,9 @@ def predict(model, test_tokenized, batch_size, data_collator):
     model.eval()
 
     dataloader = DataLoader(
-        test_tokenized, 
-        batch_size=batch_size, 
-        shuffle=False, 
+        test_tokenized,
+        batch_size=batch_size,
+        shuffle=False,
         collate_fn=data_collator,
     )
 
@@ -82,9 +82,9 @@ def main():
     args = parse_args()
 
     # Load pretrained model and tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(DEBERTA / "best_model" / "artifacts")
+    tokenizer = AutoTokenizer.from_pretrained(DEBERTA / "artifacts" / "best_model")
     model = AutoModelForSequenceClassification.from_pretrained(
-        DEBERTA / "best_model" / "artifacts"
+        DEBERTA / "artifacts" / "best_model"
     )
 
     data_collator = DataCollatorWithPadding(

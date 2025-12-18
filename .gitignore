@@ -1,7 +1,7 @@
 # Ignore datasets
 *dataset*/
 
-data/*/
+data/*/*
 !data/*/.keep
 data/*/*/
 !data/*/*/.keep

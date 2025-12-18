@@ -1,33 +1,15 @@
+# src/tsc/models/tfidf/train_tfidf_svm.py
+
 import pickle
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 import matplotlib.pyplot as plt
 
-from tsc.utils.paths import DATA_TWITTER, RESULTS
-from tsc.preprocess.validation_split import stratified_validation_set
+from tsc.utils.paths import RESULTS, TFIDF
+from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
-
-
-
-def load_text_data():
-    X, y = [], []
-
-    with open(DATA_TWITTER / "train_neg_full.txt", encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                X.append(s)
-                y.append(-1)
-
-    with open(DATA_TWITTER / "train_pos_full.txt", encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                X.append(s)
-                y.append(1)
-
-    return X, np.array(y)
 
 
 def run_once(X_tr, y_tr, X_val, y_val, vectorizer, C):
@@ -47,8 +29,10 @@ def main():
     seed = 0
     val_ratio = 0.2
 
-    X, y = load_text_data()
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=val_ratio, seed=seed)
+    X, y = load_tfidf_train_data()
+    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+        X, y, val_ratio=val_ratio, seed=seed
+    )
 
     # Baseline TF-IDF config (used to tune C)
     vectorizer = TfidfVectorizer(
@@ -73,7 +57,9 @@ def main():
     best_acc = -1.0
     best_C = None
 
-    print(f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}")
+    print(
+        f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}"
+    )
 
     for C in C_list:
         print(f"\n=== LinearSVC (C={C}) ===")
@@ -97,18 +83,21 @@ def main():
     for C, (acc, f1) in results.items():
         print(f"C={C:<10} | acc={acc:.4f} | F1={f1:.4f}")
 
-    print(f"\nBest LinearSVC: C={best_C} | acc={results[best_C][0]:.4f} | F1={results[best_C][1]:.4f}")
+    print(
+        f"\nBest LinearSVC: C={best_C} | acc={results[best_C][0]:.4f} | F1={results[best_C][1]:.4f}"
+    )
+
     # ===== Plot: C tuning curve =====
     Cs = np.array(sorted(results.keys()))
     accs = np.array([results[c][0] for c in Cs])
-    f1s  = np.array([results[c][1] for c in Cs])
+    f1s = np.array([results[c][1] for c in Cs])
 
     plt.figure()
-    plt.plot(np.log10(Cs), accs, marker='o', label='Accuracy')
-    plt.plot(np.log10(Cs), f1s,  marker='o', label='F1')
-    plt.xlabel('log10(C)')
-    plt.ylabel('Validation score')
-    plt.title('TF-IDF + LinearSVC: effect of regularization')
+    plt.plot(np.log10(Cs), accs, marker="o", label="Accuracy")
+    plt.plot(np.log10(Cs), f1s, marker="o", label="F1")
+    plt.xlabel("log10(C)")
+    plt.ylabel("Validation score")
+    plt.title("TF-IDF + LinearSVC: effect of regularization")
     plt.grid(True)
     plt.legend()
     plt.tight_layout()
@@ -118,9 +107,7 @@ def main():
     plt.close()
     print("Saved plot:", plot_path)
 
-    # =========================
-    # ABLATION STUDY (C fixed)
-    # =========================
+    # Ablation study (C fixed)
     print("\n=== TF-IDF Ablation Study (LinearSVC with fixed C) ===")
 
     ablation_results = []
@@ -179,13 +166,16 @@ def main():
     final_clf = LinearSVC(C=best_C)
     final_clf.fit(X_all_tfidf, y)
 
-    out_path = RESULTS / "tfidf_svm_model.pkl"
+    out_path = TFIDF / "saved_models" / "svm_tfidf_model.pkl"
     with open(out_path, "wb") as f:
-        pickle.dump({"vectorizer": final_vectorizer, "model": final_clf}, f, protocol=pickle.HIGHEST_PROTOCOL)
+        pickle.dump(
+            {"vectorizer": final_vectorizer, "model": final_clf},
+            f,
+            protocol=pickle.HIGHEST_PROTOCOL,
+        )
 
     print("Final model saved to:", out_path)
 
 
 if __name__ == "__main__":
     main()
-    

@@ -2,52 +2,53 @@
 
 import argparse
 import pickle
-from tsc.models.glove.data import load_glove_test_data
-
 import numpy as np
 
-from tsc.preprocess.embedding.awe import AverageWordEmbedding
-from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS, GLOVE
+from tsc.utils.paths import GLOVE, RESULTS
+from tsc.models.glove.data import load_glove_test_data
 from tsc.utils.helpers import create_csv_submission
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Predict sentiment labels on test data using a trained GloVe model."
+    )
+    parser.add_argument(
+        "--model",
+        choices=["logreg", "rf", "svm"],
+        default="logreg",
+        help="Which trained model to use (default: logreg).",
+    )
+    return parser.parse_args()
+
+
 def main():
-    # ================================
-    # 1) LOAD VOCAB + EMBEDDINGS
-    # ================================
-    with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
-        vocab = pickle.load(f)
+    args = parse_args()
+
+    model_path = GLOVE / "saved_models" / f"{args.model}_glove_model.pkl"
+    out_path = RESULTS / "predictions.csv"
+
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"Model not found at {model_path}. Train it before running prediction."
+        )
 
     # Load test data
     X_test = load_glove_test_data()
 
-    # ================================
-    # 2) LOAD TRAINED MODEL
-    # ================================
-    model_path = RESULTS / "logreg_glove_model.pkl"
+    # Load trained model
     with open(model_path, "rb") as f:
         model = pickle.load(f)
 
     print("Loaded model:", model_path)
 
-    # ================================
-    # 3) PREDICT ON TEST DATA
-    # ================================
-    preds = []
+    # Make predictions
+    preds = model.predict(X_test)
+    preds = np.asarray(preds).reshape(-1)
 
-    with open(DATA_TWITTER / "test_data.txt", encoding="utf-8") as f:
-        for line in f:
-            tokens = [t for t in line.strip().split(" ") if t]
-            vec = encoder.encode(tokens).reshape(1, -1)
-
-            pred = model.predict(vec)[0]  # -1 or +1
-            preds.append(pred)
-
-    # ================================
-    # 4) SAVE SUBMISSION
-    # ================================
-    out_path = RESULTS / "predictions.csv"
-    create_csv_submission(range(len(preds)), preds, out_path)
+    # Create submission file
+    ids = np.arange(1, len(preds) + 1)
+    create_csv_submission(ids, preds, out_path)
 
     print("Submission saved to:", out_path)
 

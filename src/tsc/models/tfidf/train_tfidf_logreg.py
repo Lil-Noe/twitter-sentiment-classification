@@ -1,38 +1,21 @@
+# src/tsc/models/tfidf/train_tfidf_logreg.py
+
 import pickle
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 
-from tsc.utils.paths import DATA_TWITTER, RESULTS
-from tsc.preprocess.validation_split import stratified_validation_set
+from tsc.utils.paths import TFIDF
+from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
-
-
-def load_text_data():
-    X, y = [], []
-
-    with open(DATA_TWITTER / "train_neg_full.txt", encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                X.append(s)
-                y.append(-1)
-
-    with open(DATA_TWITTER / "train_pos_full.txt", encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                X.append(s)
-                y.append(1)
-
-    return X, np.array(y)
 
 
 def main():
     seed = 0
     val_ratio = 0.2
 
-    X, y = load_text_data()
+    X, y = load_tfidf_train_data()
     X_tr, y_tr, X_val, y_val = stratified_validation_set(
         X, y, val_ratio=val_ratio, seed=seed
     )
@@ -60,7 +43,9 @@ def main():
     best_acc = -1.0
     best_cfg = None
 
-    print(f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}")
+    print(
+        f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}"
+    )
 
     for C in C_list:
         print(f"\n=== Logistic Regression (C={C}) ===")
@@ -110,7 +95,7 @@ def main():
     )
     final_clf.fit(X_all_tfidf, y)
 
-    out_path = RESULTS / "tfidf_logreg_model.pkl"
+    out_path = TFIDF / "saved_models" / "logreg_tfidf_model.pkl"
     with open(out_path, "wb") as f:
         pickle.dump(
             {"vectorizer": vectorizer, "model": final_clf},

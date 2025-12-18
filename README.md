@@ -5,14 +5,9 @@ Predict whether a tweet originally contained a positive :) or negative :( smiley
 This project is part of the EPFL CS-433 Machine Learning course.  
 Authors: Lilian Noé, Esther Barriol, Sophie Urrea.
 
-The LaTex report is available [here](https://www.overleaf.com/read/svrxwchfssjf#0ccd5f).
+## Use
 
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/UcP9Py08)
-
-## Method
-
-Build a vocabulary of frequent words, compute a word co-occurrence matrix, and train GloVe embeddings from it.
-Represent each tweet by the average of its word embeddings, then train a logistic regression classifier on these tweet-level vectors.
+This repo implements different Machine Learning models in order to achieve the best classification accuracy. Each model is implemented and documented in the `models/` folder.
 
 ## Installation
 
@@ -46,45 +41,31 @@ The directory must contain:
 
 Tweets are preprocessed so that each word is separated by a whitespace and labels have been removed.
 
-## Preprocessing
+## Best Model
 
-### 1. Build the vocabulary
+The best result was achieved with the **DeBERTA transformer**.  
+The according AICrowd submission can be found [**here**](https://www.aicrowd.com/challenges/epfl-ml-text-classification/submissions/305406).
 
-Generate vocabulary files:
+To re-produce the best achieved result, run the main script:
 ```bash
-poetry run python -m tsc.preprocess.vocab.build_vocab
-poetry run python -m tsc.preprocess.vocab.cut_vocab
-poetry run python -m tsc.preprocess.vocab.pickle_vocab
+poetry run python .\run.py
 ```
-Vocabulary artifacts are created in `data/intermediate/` and `data/processed/`.
 
-### 2. Build the co-occurrence matrix
-
-```bash
-poetry run python -m tsc.preprocess.cooc
-```
-This produces cooc.pkl in `data/processed/`.
-
-### 3. Train GloVe embeddings
-
-```bash
-poetry run python -m tsc.preprocess.embedding.glove_embedding
-```
-Embeddings are saved in `data/processed/`.
+For more informations, refer to the dedicated [README](./src/tsc/models/deberta/README.md).
 
 ## Training
 
-Train the random forest classifier on average word embeddings:
+Train the DeBERTa model:
 ```bash
-poetry run python -m tsc.models.glove.train_glove_rf
+poetry run python -m tsc.models.deberta.train_deberta
 ```
-This script saves the model in `saved_models/glove_rf_model.pkl`.
+This script saves the best model in `models/deberta/artifacts/best_model/`.
 
 ## Prediction
 
 Generate predictions for `test_data.txt`:
 ```bash
-poetry run python -m tsc.models.glove.predict_glove
+poetry run python -m tsc.models.deberta.predict_deberta
 ```
 
 This produces a `.csv` file in the `results/` folder, matching the AIcrowd submission format.
@@ -95,6 +76,7 @@ This produces a `.csv` file in the `results/` folder, matching the AIcrowd submi
 ```text
 project-2-mean_girls/
 ├── README.md
+├── run.py
 ├── .gitignore
 ├── poetry.lock
 ├── pyproject.toml
@@ -105,7 +87,6 @@ project-2-mean_girls/
 │   └── raw/
 │
 ├── docs/
-│   ├── DeBERTa.md
 │   └── Poetry.md
 │
 ├── results/
@@ -116,27 +97,50 @@ project-2-mean_girls/
 │       ├── models/
 │       │   ├── deberta/
 │       │   │   ├── __init__.py
+│       │   │   ├── README.md
+│       │   │   ├── deberta.ipynb
 │       │   │   ├── predict_deberta.py
-│       │   │   └── train_deberta.py
+│       │   │   ├── train_deberta.py
+│       │   │   └── artifacts/
 │       │   │
-│       │   └── glove/
-│       │       ├── predict_glove.py
-│       │       ├── train_glove_logreg.py
-│       │       ├── train_glove_rf.py
-│       │       └── train_glove_svm.py
+│       │   ├── distilbert/
+│       │   │   ├── __init__.py
+│       │   │   ├── README.md
+│       │   │   ├── distilbert.ipynb
+│       │   │   ├── predict_distilbert.py
+│       │   │   ├── train_distilbert.py
+│       │   │   └── artifacts/
+│       │   │
+│       │   ├── glove/
+│       │   │   ├── __init__.py
+│       │   │   ├── README.md
+│       │   │   ├── data.py
+│       │   │   ├── predict_glove.py
+│       │   │   ├── train_glove_logreg.py
+│       │   │   ├── train_glove_rf.py
+│       │   │   ├── train_glove_svm.py
+│       │   │   └── saved_models/
+│       │   │
+│       │   └── tfidf/
+│       │       ├── __init__.py
+│       │       ├── data.py
+│       │       ├── predict_tfidf.py
+│       │       ├── train_tfidf_logreg.py
+│       │       ├── train_tfidf_rf.py
+│       │       ├── train_tfidf_svm.py
+│       │       └── saved_models/
+│       │
 │       │
 │       │
 │       ├── preprocess/
 │       │   ├── __init__.py
 │       │   ├── cooc.py
 │       │   ├── split_dataset.py
-│       │   ├── utils.py
-│       │   ├── validation_split.py
 │       │   │
 │       │   ├── embedding/
 │       │   │   ├── __init__.py
 │       │   │   ├── awe.py
-│       │   │   └── glove_solution.py
+│       │   │   └── glove_embedding.py
 │       │   │
 │       │   └── vocab/
 │       │       ├── __init__.py
