@@ -3,7 +3,6 @@
 import argparse
 import numpy as np
 from tsc.utils.paths import DATA_TWITTER, DATA_INTERMEDIATE
-from tsc.preprocess.validation_split import stratified_validation_set
 from tsc.utils.helpers import write_csv
 
 

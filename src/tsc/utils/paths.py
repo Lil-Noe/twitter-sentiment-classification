@@ -13,5 +13,6 @@ DATA_PROCESSED = DATA / "processed"
 RESULTS = ROOT / "results"
 
 GLOVE = TSC / "models" / "glove"
+TFIDF = TSC / "models" / "tfidf"
 DEBERTA = TSC / "models" / "deberta"
 DISTILBERT = TSC / "models" / "distilbert"

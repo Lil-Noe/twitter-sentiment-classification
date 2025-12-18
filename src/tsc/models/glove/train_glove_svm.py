@@ -6,7 +6,7 @@ from sklearn.svm import LinearSVC
 import matplotlib.pyplot as plt
 
 
-from tsc.utils.paths import RESULTS
+from tsc.utils.paths import GLOVE, RESULTS
 from tsc.preprocess.split_dataset import stratified_validation_set
 from tsc.models.glove.data import load_glove_train_data
 from tsc.utils.metrics import accuracy, f1_score
@@ -154,7 +154,7 @@ def main():
     )
     final_svm.fit(X, y)
 
-    model_path = RESULTS / "svm_glove_model.pkl"
+    model_path = GLOVE / "saved_models" / "svm_glove_model.pkl"
     with open(model_path, "wb") as f:
         pickle.dump(final_svm, f, protocol=pickle.HIGHEST_PROTOCOL)
 

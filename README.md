@@ -48,7 +48,7 @@ The according AICrowd submission can be found [**here**](https://www.aicrowd.com
 
 To re-produce the best achieved result, run the main script:
 ```bash
-poetry run .\run.py
+poetry run python .\run.py
 ```
 
 For more informations, refer to the dedicated [README](./src/tsc/models/deberta/README.md).
@@ -76,6 +76,7 @@ This produces a `.csv` file in the `results/` folder, matching the AIcrowd submi
 ```text
 project-2-mean_girls/
 ├── README.md
+├── run.py
 ├── .gitignore
 ├── poetry.lock
 ├── pyproject.toml
@@ -86,7 +87,6 @@ project-2-mean_girls/
 │   └── raw/
 │
 ├── docs/
-│   ├── DeBERTa.md
 │   └── Poetry.md
 │
 ├── results/
@@ -97,27 +97,50 @@ project-2-mean_girls/
 │       ├── models/
 │       │   ├── deberta/
 │       │   │   ├── __init__.py
+│       │   │   ├── README.md
+│       │   │   ├── deberta.ipynb
 │       │   │   ├── predict_deberta.py
-│       │   │   └── train_deberta.py
+│       │   │   ├── train_deberta.py
+│       │   │   └── artifacts/
 │       │   │
-│       │   └── glove/
-│       │       ├── predict_glove.py
-│       │       ├── train_glove_logreg.py
-│       │       ├── train_glove_rf.py
-│       │       └── train_glove_svm.py
+│       │   ├── distilbert/
+│       │   │   ├── __init__.py
+│       │   │   ├── README.md
+│       │   │   ├── distilbert.ipynb
+│       │   │   ├── predict_distilbert.py
+│       │   │   ├── train_distilbert.py
+│       │   │   └── artifacts/
+│       │   │
+│       │   ├── glove/
+│       │   │   ├── __init__.py
+│       │   │   ├── README.md
+│       │   │   ├── data.py
+│       │   │   ├── predict_glove.py
+│       │   │   ├── train_glove_logreg.py
+│       │   │   ├── train_glove_rf.py
+│       │   │   ├── train_glove_svm.py
+│       │   │   └── saved_models/
+│       │   │
+│       │   └── tfidf/
+│       │       ├── __init__.py
+│       │       ├── data.py
+│       │       ├── predict_tfidf.py
+│       │       ├── train_tfidf_logreg.py
+│       │       ├── train_tfidf_rf.py
+│       │       ├── train_tfidf_svm.py
+│       │       └── saved_models/
+│       │
 │       │
 │       │
 │       ├── preprocess/
 │       │   ├── __init__.py
 │       │   ├── cooc.py
 │       │   ├── split_dataset.py
-│       │   ├── utils.py
-│       │   ├── validation_split.py
 │       │   │
 │       │   ├── embedding/
 │       │   │   ├── __init__.py
 │       │   │   ├── awe.py
-│       │   │   └── glove_solution.py
+│       │   │   └── glove_embedding.py
 │       │   │
 │       │   └── vocab/
 │       │       ├── __init__.py

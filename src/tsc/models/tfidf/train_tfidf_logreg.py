@@ -1,9 +1,11 @@
+# src/tsc/models/tfidf/train_tfidf_logreg.py
+
 import pickle
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 
-from tsc.utils.paths import RESULTS
+from tsc.utils.paths import TFIDF
 from tsc.preprocess.split_dataset import stratified_validation_set
 from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
@@ -92,7 +94,7 @@ def main():
     )
     final_clf.fit(X_all_tfidf, y)
 
-    out_path = RESULTS / "tfidf_logreg_model.pkl"
+    out_path = TFIDF / "saved_models" / "logreg_tfidf_model.pkl"
     with open(out_path, "wb") as f:
         pickle.dump(
             {"vectorizer": vectorizer, "model": final_clf},

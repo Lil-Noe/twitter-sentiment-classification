@@ -1,10 +1,12 @@
+# src/tsc/models/tfidf/train_tfidf_svm.py
+
 import pickle
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 import matplotlib.pyplot as plt
 
-from tsc.utils.paths import RESULTS
+from tsc.utils.paths import RESULTS, TFIDF
 from tsc.preprocess.split_dataset import stratified_validation_set
 from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
@@ -79,6 +81,7 @@ def main():
         print(f"C={C:<10} | acc={acc:.4f} | F1={f1:.4f}")
 
     print(f"\nBest LinearSVC: C={best_C} | acc={results[best_C][0]:.4f} | F1={results[best_C][1]:.4f}")
+    
     # ===== Plot: C tuning curve =====
     Cs = np.array(sorted(results.keys()))
     accs = np.array([results[c][0] for c in Cs])
@@ -99,9 +102,7 @@ def main():
     plt.close()
     print("Saved plot:", plot_path)
 
-    # =========================
-    # ABLATION STUDY (C fixed)
-    # =========================
+    # Ablation study (C fixed)
     print("\n=== TF-IDF Ablation Study (LinearSVC with fixed C) ===")
 
     ablation_results = []
@@ -160,7 +161,7 @@ def main():
     final_clf = LinearSVC(C=best_C)
     final_clf.fit(X_all_tfidf, y)
 
-    out_path = RESULTS / "tfidf_svm_model.pkl"
+    out_path = TFIDF / "saved_models" / "svm_tfidf_model.pkl"
     with open(out_path, "wb") as f:
         pickle.dump({"vectorizer": final_vectorizer, "model": final_clf}, f, protocol=pickle.HIGHEST_PROTOCOL)
 

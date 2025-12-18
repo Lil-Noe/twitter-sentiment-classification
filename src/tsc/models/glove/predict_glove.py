@@ -4,7 +4,7 @@ import argparse
 import pickle
 import numpy as np
 
-from tsc.utils.paths import  RESULTS
+from tsc.utils.paths import  GLOVE, RESULTS
 from tsc.models.glove.data import load_glove_test_data
 from tsc.utils.helpers import create_csv_submission
 
@@ -27,7 +27,7 @@ def parse_args():
 def main():
     args = parse_args()
 
-    model_path = RESULTS / f"{args.model}_glove_model.pkl"
+    model_path = GLOVE / "saved_models" / f"{args.model}_glove_model.pkl"
     out_path = RESULTS / "predictions.csv"
 
     if not model_path.exists():

@@ -4,34 +4,10 @@ import pickle
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 
-from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
-from tsc.preprocess.embedding.awe import AverageWordEmbedding
+from tsc.utils.paths import GLOVE
 from tsc.preprocess.split_dataset import stratified_validation_set
 from tsc.models.glove.data import load_glove_train_data
 from tsc.utils.metrics import accuracy, f1_score
-
-def load_glove_embeddings_and_data():
-    with open(DATA_PROCESSED / "vocab.pkl", "rb") as f:
-        vocab = pickle.load(f)
-
-    embeddings = np.load(DATA_PROCESSED / "embeddings.npy")
-    encoder = AverageWordEmbedding(embeddings, vocab)
-
-    X_list, y_list = [], []
-
-    with open(DATA_TWITTER / "train_neg_full.txt", encoding="utf-8") as fneg:
-        for line in fneg:
-            tokens = [t for t in line.strip().split(" ") if t]
-            X_list.append(encoder.encode(tokens))
-            y_list.append(-1)
-
-    with open(DATA_TWITTER / "train_pos_full.txt", encoding="utf-8") as fpos:
-        for line in fpos:
-            tokens = [t for t in line.strip().split(" ") if t]
-            X_list.append(encoder.encode(tokens))
-            y_list.append(1)
-
-    return np.vstack(X_list), np.array(y_list)
 
 
 def _tie_break_key(cfg):
@@ -146,7 +122,7 @@ def main():
     )
     final_rf.fit(X, y)
 
-    model_path = RESULTS / "rf_glove_model.pkl"
+    model_path = GLOVE / "saved_models" / "rf_glove_model.pkl"
     with open(model_path, "wb") as f:
         pickle.dump(final_rf, f, protocol=pickle.HIGHEST_PROTOCOL)
 
