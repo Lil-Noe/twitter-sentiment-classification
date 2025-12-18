@@ -82,9 +82,9 @@ def main():
     args = parse_args()
 
     # Load pretrained model and tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(DEBERTA / "best_model" / "artifacts")
+    tokenizer = AutoTokenizer.from_pretrained(DEBERTA / "artifacts" / "best_model")
     model = AutoModelForSequenceClassification.from_pretrained(
-        DEBERTA / "best_model" / "artifacts"
+        DEBERTA / "artifacts" / "best_model"
     )
 
     data_collator = DataCollatorWithPadding(

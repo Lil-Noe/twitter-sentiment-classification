@@ -99,13 +99,13 @@ def train(args):
         output_dir=DEBERTA / "artifacts",
         eval_strategy='steps',
         save_strategy='steps',
-        eval_steps=10000,
-        save_steps=20000,
+        eval_steps=1000,
+        save_steps=1000,
         logging_steps=200,
         load_best_model_at_end=True,
         metric_for_best_model='accuracy',  # Optimize for accuracy
         greater_is_better=True,
-        learning_rate=2e-5,
+        learning_rate=1e-5,
         per_device_train_batch_size=64,
         per_device_eval_batch_size=64,
         num_train_epochs=1,
@@ -120,7 +120,7 @@ def train(args):
         dataloader_pin_memory=True,
         gradient_accumulation_steps=1,
         group_by_length=False,
-        disable_tqdm=True
+        disable_tqdm=False
     )
 
     trainer = Trainer(
@@ -136,8 +136,8 @@ def train(args):
     print("Starting DeBERTa training...\n \n")
     trainer.train()
 
-    trainer.save_model(DEBERTA / "best_model" / "artifacts")
-    tokenizer.save_pretrained(DEBERTA / "best_model" / "artifacts")
+    trainer.save_model(DEBERTA / "artifacts" / "best_model" )
+    tokenizer.save_pretrained(DEBERTA / "artifacts" / "best_model")
 
 
 def main():
