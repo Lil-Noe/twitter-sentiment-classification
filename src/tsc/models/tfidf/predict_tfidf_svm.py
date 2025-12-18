@@ -1,21 +1,8 @@
 import csv
 import pickle
-from pathlib import Path
 
-from tsc.utils.paths import DATA_TWITTER, RESULTS
-
-
-def load_test_lines():
-    test_path = DATA_TWITTER / "test_data.txt"
-    X_test = []
-    with open(test_path, encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                X_test.append(s)
-            else:
-                X_test.append("")  # garder l'alignement si jamais
-    return X_test
+from tsc.utils.paths import RESULTS
+from tsc.models.tfidf.data import load_tfidf_test_data
 
 
 def main():
@@ -26,13 +13,13 @@ def main():
     with open(model_path, "rb") as f:
         obj = pickle.load(f)
 
-    # ton pickle contient {"vectorizer": ..., "model": ...}
+    
     vectorizer = obj["vectorizer"]
     model = obj["model"]
 
-    X_test = load_test_lines()
+    X_test = load_tfidf_test_data()
     X_test_tfidf = vectorizer.transform(X_test)
-    y_pred = model.predict(X_test_tfidf)  # doit être en {-1, +1}
+    y_pred = model.predict(X_test_tfidf)
 
     out_path = RESULTS / "submission_tfidf_svm.csv"
     with open(out_path, "w", newline="", encoding="utf-8") as f:

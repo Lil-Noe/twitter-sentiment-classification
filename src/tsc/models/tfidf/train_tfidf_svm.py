@@ -4,30 +4,11 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 import matplotlib.pyplot as plt
 
-from tsc.utils.paths import DATA_TWITTER, RESULTS
-from tsc.preprocess.validation_split import stratified_validation_set
+from tsc.utils.paths import RESULTS
+from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
-
-
-def load_text_data():
-    X, y = [], []
-
-    with open(DATA_TWITTER / "train_neg_full.txt", encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                X.append(s)
-                y.append(-1)
-
-    with open(DATA_TWITTER / "train_pos_full.txt", encoding="utf-8") as f:
-        for line in f:
-            s = line.strip()
-            if s:
-                X.append(s)
-                y.append(1)
-
-    return X, np.array(y)
 
 
 def run_once(X_tr, y_tr, X_val, y_val, vectorizer, C):
@@ -47,7 +28,7 @@ def main():
     seed = 0
     val_ratio = 0.2
 
-    X, y = load_text_data()
+    X, y = load_tfidf_train_data()
     X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=val_ratio, seed=seed)
 
     # Baseline TF-IDF config (used to tune C)

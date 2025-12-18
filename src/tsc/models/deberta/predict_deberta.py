@@ -1,10 +1,8 @@
 # src/tsc/models/deberta/predict_deberta.py
 
 import argparse
-from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 from functools import partial

@@ -6,7 +6,6 @@ import numpy as np
 
 from functools import partial
 from datasets import Dataset
-import torch
 from transformers import (
     AutoTokenizer,
     AutoModelForSequenceClassification,
