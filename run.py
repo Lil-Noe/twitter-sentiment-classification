@@ -7,7 +7,10 @@ from tsc.models.deberta.predict_deberta import main as deberta_predict_main
 
 def main():
     split_dataset_main()
+
+    # This method can crash as it requires a GPU
     deberta_train_main()
+
     deberta_predict_main()
 
 

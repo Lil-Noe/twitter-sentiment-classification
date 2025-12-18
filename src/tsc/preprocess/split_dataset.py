@@ -33,6 +33,9 @@ def stratified_val_split(X, y, val_ratio=0.2, seed=0):
 
     assert 0 < val_ratio < 1, "The validation ratio must be between 0 and 1"
 
+    X = np.asarray(X)
+    y = np.asarray(y)
+
     # Initialize random number generator for reproducibility
     rng = np.random.default_rng(seed)
 
@@ -50,19 +53,17 @@ def stratified_val_split(X, y, val_ratio=0.2, seed=0):
     #  Concatenate random indices of each class for validation set
     val_idx = np.concatenate([pos_idx[:pos_set_size], neg_idx[:neg_set_size]])
     # Concatenate the rest for training set
-    tr_idx = np.concatenate([pos_idx[pos_set_size:], neg_idx[neg_set_size:]])
+    train_idx = np.concatenate([pos_idx[pos_set_size:], neg_idx[neg_set_size:]])
 
     # Re-shuffle to equally distribute classes in sets
-    rng.shuffle(tr_idx)
+    rng.shuffle(train_idx)
     rng.shuffle(val_idx)
 
     # Split data
-    x_val, y_val = X[val_idx], y[val_idx]
-    x_train, y_train = X[tr_idx], y[tr_idx]
+    X_val, y_val = X[val_idx], y[val_idx]
+    X_train, y_train = X[train_idx], y[train_idx]
 
-    return x_train, y_train, x_val, y_val
-
-
+    return X_train, y_train, X_val, y_val
 
 
 def val_split_tweets(pos_tweets, neg_tweets, val_ratio=0.01, seed=42):

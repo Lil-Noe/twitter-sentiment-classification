@@ -25,7 +25,9 @@ def main():
     X, y = load_glove_train_data()
     print("Data shape:", X.shape, "Labels shape:", y.shape)
 
-    X_train, y_train, X_val, y_val = stratified_val_split(X, y, val_ratio=0.2, seed=seed)
+    X_train, y_train, X_val, y_val = stratified_val_split(
+        X, y, val_ratio=0.2, seed=seed
+    )
     print("Train shape:", X_train.shape, "Validation shape:", X_val.shape)
 
     search_train_size = 150_000

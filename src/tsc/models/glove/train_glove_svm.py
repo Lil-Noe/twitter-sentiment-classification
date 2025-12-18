@@ -39,7 +39,9 @@ def main():
         X_val_s = X_val[val_idx]
         y_val_s = y_val[val_idx]
 
-        print(f"Search-train shape: {X_train_s.shape} | Search-val shape: {X_val_s.shape}")
+        print(
+            f"Search-train shape: {X_train_s.shape} | Search-val shape: {X_val_s.shape}"
+        )
         print(
             "Search-val label distribution:",
             np.mean(y_val_s == 1),

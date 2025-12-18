@@ -8,7 +8,7 @@ In our project, this approach offers a strong and lightweight baseline for tweet
 
 ## Train Models
 
-Each script trains a classifier on GloVe-encoded tweets and stores the resulting model as a `.pkl` file in the saved models directory.
+Each script trains a classifier on TF-IDF-encoded tweets and stores the resulting model as a `.pkl` file in the saved models directory.
 
 - Logistic Regression
 ```bash
@@ -25,16 +25,16 @@ poetry run python -m tsc.models.tfidf.train_tfidf_logreg
 
 ## Generate predictions
 
-Use the unified prediction script to run any GloVe-based model:
+Use the unified prediction script to run any TF-IDF-based model:
 ```bash
-poetry run python -m tsc.models.glove.predict_glove --model <model>
+poetry run python -m tsc.models.tfidf.predict_tfidf --model <model>
 ```
-The `model` value can either be `rf`, `logreg` or `svm`.
+The `model` value can either be `rf`, `logreg` (by default) or `svm`.
 
 
 ## Best Model Performance
 
-Among the classical models trained with GloVe embeddings, the **Random Forest** classifier achieved the strongest results on our dataset, offering the best balance between accuracy and robustness.
+Among the classical models trained with TF-IDF features, the **Support Vector Machine** classifier achieved the strongest results on our dataset, offering the best balance between accuracy and robustness.
 
 
 ## Folder Structure

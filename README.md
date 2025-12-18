@@ -1,11 +1,11 @@
-# Mean-Girls Twitter Sentiment Classification
+# Twitter Sentiment Classification
 
 Predict whether a tweet originally contained a positive :) or negative :( smiley, using only the remaining text.
 
 This project is part of the EPFL CS-433 Machine Learning course.  
 Authors: Lilian Noé, Esther Barriol, Sophie Urrea.
 
-## Use
+## Objective
 
 This repo implements different Machine Learning models in order to achieve the best classification accuracy. Each model is implemented and documented in the `models/` folder.
 
@@ -50,6 +50,8 @@ To re-produce the best achieved result, run the main script:
 ```bash
 poetry run python .\run.py
 ```
+
+It must be acknowledged that the script achieving the best result was run on Google Colab, on an A100 GPU.
 
 For more informations, refer to the dedicated [README](./src/tsc/models/deberta/README.md).
 
