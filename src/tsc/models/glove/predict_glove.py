@@ -4,10 +4,9 @@ import argparse
 import pickle
 import numpy as np
 
-from tsc.utils.paths import  GLOVE, RESULTS
+from tsc.utils.paths import GLOVE, RESULTS
 from tsc.models.glove.data import load_glove_test_data
 from tsc.utils.helpers import create_csv_submission
-
 
 
 def parse_args():
@@ -21,7 +20,6 @@ def parse_args():
         help="Which trained model to use (default: logreg).",
     )
     return parser.parse_args()
-
 
 
 def main():
@@ -43,7 +41,6 @@ def main():
         model = pickle.load(f)
 
     print("Loaded model:", model_path)
-
 
     # Make predictions
     preds = model.predict(X_test)

@@ -5,7 +5,6 @@ import numpy as np
 from tsc.utils.paths import DATA_TWITTER
 
 
-
 def load_tfidf_train_data():
     """Return data adapted to tfidf from train_pos_full / train_neg_full."""
     X, y = [], []
@@ -37,5 +36,3 @@ def load_tfidf_test_data():
             else:
                 X_test.append("")
     return X_test
-
-

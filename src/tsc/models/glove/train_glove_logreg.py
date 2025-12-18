@@ -42,16 +42,15 @@ def main():
         acc = accuracy(y_pred, y_val)
         f1 = f1_score(y_pred, y_val)
         print(
-        "Val label distribution:",
-        np.mean(y_val == 1),
-        np.mean(y_val == -1),
+            "Val label distribution:",
+            np.mean(y_val == 1),
+            np.mean(y_val == -1),
         )
         print(
-        "Val pred distribution:",
-        np.mean(y_pred == 1),
-        np.mean(y_pred == -1),
+            "Val pred distribution:",
+            np.mean(y_pred == 1),
+            np.mean(y_pred == -1),
         )
-
 
         print(f"Validation accuracy: {acc:.4f}")
         print(f"Validation F1-score: {f1:.4f}")
@@ -69,7 +68,9 @@ def main():
         acc, f1 = results[C]
         print(f"C={C:5} | acc={acc:.4f} | F1={f1:.4f}")
 
-    print(f"\nBest Logistic Regression (by accuracy): C={best_C} | acc={best_acc:.4f} | F1={best_f1:.4f}")
+    print(
+        f"\nBest Logistic Regression (by accuracy): C={best_C} | acc={best_acc:.4f} | F1={best_f1:.4f}"
+    )
 
     # Final training on full dataset (best accuracy hyperparams)
     print("\nTraining final Logistic Regression on the full dataset...")

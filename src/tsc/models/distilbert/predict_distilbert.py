@@ -84,7 +84,7 @@ def main():
     # Predict and convert 0/1 to -1/1
     preds = predict(model, test_tokenized, args.batch_size)
     y_pred = 2 * preds - 1
-    
+
     create_csv_submission(ids, y_pred, "predictions_distilbert")
 
 

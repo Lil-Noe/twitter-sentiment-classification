@@ -35,11 +35,10 @@ def load_datasets(train_csv, val_csv):
     val_set = Dataset.from_pandas(val_frame[["text", "label"]])
     return train_set, val_set
 
+
 # Tokenize datasets using DistilBERT tokenizer
 def tokenize_datasets(train_set, val_set, max_length):
-    tokenizer = AutoTokenizer.from_pretrained(
-        "distilbert-base-uncased", use_fast=True
-    )
+    tokenizer = AutoTokenizer.from_pretrained("distilbert-base-uncased", use_fast=True)
     tokenize_fct = partial(
         tokenizer, padding="max_length", truncation=True, max_length=max_length
     )
@@ -48,9 +47,7 @@ def tokenize_datasets(train_set, val_set, max_length):
     train_tokenized = train_set.map(
         lambda batch: tokenize_fct(batch["text"]), batched=True
     )
-    val_tokenized = val_set.map(
-        lambda batch: tokenize_fct(batch["text"]), batched=True
-    )
+    val_tokenized = val_set.map(lambda batch: tokenize_fct(batch["text"]), batched=True)
 
     train_tokenized = train_tokenized.remove_columns(["text"])
     val_tokenized = val_tokenized.remove_columns(["text"])

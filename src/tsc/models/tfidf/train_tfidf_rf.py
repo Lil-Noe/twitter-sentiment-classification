@@ -16,7 +16,9 @@ def main():
     val_ratio = 0.2
 
     X, y = load_tfidf_train_data()
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=val_ratio, seed=seed)
+    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+        X, y, val_ratio=val_ratio, seed=seed
+    )
 
     # ---- optional: subset to keep RF feasible ----
     max_train = 200_000
@@ -33,13 +35,15 @@ def main():
         min_df=2,
         max_df=0.95,
         sublinear_tf=True,
-        max_features=50_000,   # CRUCIAL for RF
+        max_features=50_000,  # CRUCIAL for RF
     )
 
     X_tr_tfidf = vectorizer.fit_transform(X_tr)
     X_val_tfidf = vectorizer.transform(X_val)
 
-    print(f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}")
+    print(
+        f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}"
+    )
 
     clf = RandomForestClassifier(
         n_estimators=300,
@@ -53,7 +57,11 @@ def main():
     clf.fit(X_tr_tfidf, y_tr)
     y_pred = clf.predict(X_val_tfidf)
 
-    print("Val pred distribution:", f"{np.mean(y_pred == 1):.6f}", f"{np.mean(y_pred == -1):.6f}")
+    print(
+        "Val pred distribution:",
+        f"{np.mean(y_pred == 1):.6f}",
+        f"{np.mean(y_pred == -1):.6f}",
+    )
     acc = accuracy(y_pred, y_val)
     f1 = f1_score(y_pred, y_val)
     print(f"Validation accuracy: {acc:.4f}")
@@ -73,7 +81,11 @@ def main():
 
     out_path = TFIDF / "saved_models" / "rf_tfidf_model.pkl"
     with open(out_path, "wb") as f:
-        pickle.dump({"vectorizer": vectorizer, "model": final_rf}, f, protocol=pickle.HIGHEST_PROTOCOL)
+        pickle.dump(
+            {"vectorizer": vectorizer, "model": final_rf},
+            f,
+            protocol=pickle.HIGHEST_PROTOCOL,
+        )
     print("Final model saved to:", out_path)
 
 

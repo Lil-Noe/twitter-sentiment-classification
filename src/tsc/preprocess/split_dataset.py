@@ -29,7 +29,6 @@ def parse_args():
     return parser.parse_args()
 
 
-
 def stratified_validation_set(pos_set, neg_set, val_ratio=0.01, seed=42):
     """Split the training dataset into a training and validation set."""
 
@@ -72,7 +71,6 @@ def stratified_validation_set(pos_set, neg_set, val_ratio=0.01, seed=42):
     rng.shuffle(val_set)
 
     return train_set, val_set
-
 
 
 def main():

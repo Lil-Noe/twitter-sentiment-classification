@@ -12,7 +12,6 @@ from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
 
-
 def run_once(X_tr, y_tr, X_val, y_val, vectorizer, C):
     X_tr_tfidf = vectorizer.fit_transform(X_tr)
     X_val_tfidf = vectorizer.transform(X_val)
@@ -31,7 +30,9 @@ def main():
     val_ratio = 0.2
 
     X, y = load_tfidf_train_data()
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=val_ratio, seed=seed)
+    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+        X, y, val_ratio=val_ratio, seed=seed
+    )
 
     # Baseline TF-IDF config (used to tune C)
     vectorizer = TfidfVectorizer(
@@ -56,7 +57,9 @@ def main():
     best_acc = -1.0
     best_C = None
 
-    print(f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}")
+    print(
+        f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}"
+    )
 
     for C in C_list:
         print(f"\n=== LinearSVC (C={C}) ===")
@@ -80,19 +83,21 @@ def main():
     for C, (acc, f1) in results.items():
         print(f"C={C:<10} | acc={acc:.4f} | F1={f1:.4f}")
 
-    print(f"\nBest LinearSVC: C={best_C} | acc={results[best_C][0]:.4f} | F1={results[best_C][1]:.4f}")
-    
+    print(
+        f"\nBest LinearSVC: C={best_C} | acc={results[best_C][0]:.4f} | F1={results[best_C][1]:.4f}"
+    )
+
     # ===== Plot: C tuning curve =====
     Cs = np.array(sorted(results.keys()))
     accs = np.array([results[c][0] for c in Cs])
-    f1s  = np.array([results[c][1] for c in Cs])
+    f1s = np.array([results[c][1] for c in Cs])
 
     plt.figure()
-    plt.plot(np.log10(Cs), accs, marker='o', label='Accuracy')
-    plt.plot(np.log10(Cs), f1s,  marker='o', label='F1')
-    plt.xlabel('log10(C)')
-    plt.ylabel('Validation score')
-    plt.title('TF-IDF + LinearSVC: effect of regularization')
+    plt.plot(np.log10(Cs), accs, marker="o", label="Accuracy")
+    plt.plot(np.log10(Cs), f1s, marker="o", label="F1")
+    plt.xlabel("log10(C)")
+    plt.ylabel("Validation score")
+    plt.title("TF-IDF + LinearSVC: effect of regularization")
     plt.grid(True)
     plt.legend()
     plt.tight_layout()
@@ -163,11 +168,14 @@ def main():
 
     out_path = TFIDF / "saved_models" / "svm_tfidf_model.pkl"
     with open(out_path, "wb") as f:
-        pickle.dump({"vectorizer": final_vectorizer, "model": final_clf}, f, protocol=pickle.HIGHEST_PROTOCOL)
+        pickle.dump(
+            {"vectorizer": final_vectorizer, "model": final_clf},
+            f,
+            protocol=pickle.HIGHEST_PROTOCOL,
+        )
 
     print("Final model saved to:", out_path)
 
 
 if __name__ == "__main__":
     main()
-    

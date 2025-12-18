@@ -23,7 +23,9 @@ def main():
     X, y = load_glove_train_data()
     print(f"Data shape: {X.shape} | Labels shape: {y.shape}")
 
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=val_ratio, seed=seed)
+    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+        X, y, val_ratio=val_ratio, seed=seed
+    )
     print(f"Train shape: {X_tr.shape} | Validation shape: {X_val.shape}")
 
     if search_train_size is not None:
@@ -106,19 +108,21 @@ def main():
     for loss in losses:
         Cs = np.array(C_values, dtype=float)
         accs = np.array([results[(loss, C)][0] for C in C_values])
-        f1s  = np.array([results[(loss, C)][1] for C in C_values])
+        f1s = np.array([results[(loss, C)][1] for C in C_values])
 
         plt.figure()
-        plt.plot(np.log10(Cs), accs, marker='o', label='Accuracy')
-        plt.plot(np.log10(Cs), f1s,  marker='o', label='F1')
+        plt.plot(np.log10(Cs), accs, marker="o", label="Accuracy")
+        plt.plot(np.log10(Cs), f1s, marker="o", label="F1")
 
         # Mark best for this loss (by accuracy)
         i_best = int(np.argmax(accs))
-        plt.scatter(np.log10(Cs[i_best]), accs[i_best], s=80, marker='x', label='Best (acc)')
+        plt.scatter(
+            np.log10(Cs[i_best]), accs[i_best], s=80, marker="x", label="Best (acc)"
+        )
 
-        plt.xlabel('log10(C)')
-        plt.ylabel('Validation score')
-        plt.title(f'GloVe + LinearSVC: effect of regularization ({loss})')
+        plt.xlabel("log10(C)")
+        plt.ylabel("Validation score")
+        plt.title(f"GloVe + LinearSVC: effect of regularization ({loss})")
         plt.grid(True)
         plt.legend()
         plt.tight_layout()
@@ -128,8 +132,9 @@ def main():
         plt.close()
         print("Saved plot:", plot_path)
 
-
-    best_pairs = [(loss, C) for (loss, C), (acc, _) in results.items() if acc == best_acc]
+    best_pairs = [
+        (loss, C) for (loss, C), (acc, _) in results.items() if acc == best_acc
+    ]
     best_pairs = sorted(best_pairs, key=lambda x: x[1])
 
     if len(best_pairs) > 1:

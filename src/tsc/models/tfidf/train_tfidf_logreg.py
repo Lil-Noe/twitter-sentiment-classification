@@ -11,7 +11,6 @@ from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
 
-
 def main():
     seed = 0
     val_ratio = 0.2
@@ -44,7 +43,9 @@ def main():
     best_acc = -1.0
     best_cfg = None
 
-    print(f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}")
+    print(
+        f"Val label distribution: {np.mean(y_val == 1):.4f} {np.mean(y_val == -1):.4f}"
+    )
 
     for C in C_list:
         print(f"\n=== Logistic Regression (C={C}) ===")

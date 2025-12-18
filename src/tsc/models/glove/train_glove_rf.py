@@ -31,14 +31,20 @@ def main():
     search_train_size = 150_000
     search_val_size = 75_000
 
-    tr_idx = rng.choice(len(X_tr), size=min(search_train_size, len(X_tr)), replace=False)
-    va_idx = rng.choice(len(X_val), size=min(search_val_size, len(X_val)), replace=False)
+    tr_idx = rng.choice(
+        len(X_tr), size=min(search_train_size, len(X_tr)), replace=False
+    )
+    va_idx = rng.choice(
+        len(X_val), size=min(search_val_size, len(X_val)), replace=False
+    )
 
     X_tr_s, y_tr_s = X_tr[tr_idx], y_tr[tr_idx]
     X_val_s, y_val_s = X_val[va_idx], y_val[va_idx]
 
     print("Search-train shape:", X_tr_s.shape, "Search-val shape:", X_val_s.shape)
-    print("Search-val label distribution:", np.mean(y_val_s == 1), np.mean(y_val_s == -1))
+    print(
+        "Search-val label distribution:", np.mean(y_val_s == 1), np.mean(y_val_s == -1)
+    )
 
     n_estimators_list = [300, 500]
     max_depth_list = [20, None]
@@ -74,8 +80,16 @@ def main():
                     clf.fit(X_tr_s, y_tr_s)
                     y_pred = clf.predict(X_val_s)
 
-                    print("Val label distribution:", np.mean(y_val_s == 1), np.mean(y_val_s == -1))
-                    print("Val pred distribution:", np.mean(y_pred == 1), np.mean(y_pred == -1))
+                    print(
+                        "Val label distribution:",
+                        np.mean(y_val_s == 1),
+                        np.mean(y_val_s == -1),
+                    )
+                    print(
+                        "Val pred distribution:",
+                        np.mean(y_pred == 1),
+                        np.mean(y_pred == -1),
+                    )
 
                     acc = accuracy(y_pred, y_val_s)
                     f1 = f1_score(y_pred, y_val_s)
@@ -86,7 +100,11 @@ def main():
                     results[cfg] = (acc, f1)
 
                     if (acc > best_acc) or (
-                        acc == best_acc and (best_cfg is None or _tie_break_key(cfg) < _tie_break_key(best_cfg))
+                        acc == best_acc
+                        and (
+                            best_cfg is None
+                            or _tie_break_key(cfg) < _tie_break_key(best_cfg)
+                        )
                     ):
                         best_acc = acc
                         best_cfg = cfg

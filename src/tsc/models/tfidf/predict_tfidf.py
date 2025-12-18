@@ -32,11 +32,10 @@ def main():
         raise FileNotFoundError(
             f"Model not found at {model_path}. Train it before running prediction."
         )
-    
+
     with open(model_path, "rb") as f:
         obj = pickle.load(f)
 
-    
     vectorizer = obj["vectorizer"]
     model = obj["model"]
 
