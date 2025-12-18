@@ -6,7 +6,8 @@ from sklearn.ensemble import RandomForestClassifier
 
 from tsc.utils.paths import DATA_PROCESSED, DATA_TWITTER, RESULTS
 from tsc.preprocess.embedding.awe import AverageWordEmbedding
-from tsc.preprocess.validation_split import stratified_validation_set
+from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.models.glove.data import load_glove_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
 def load_glove_embeddings_and_data():
@@ -44,8 +45,8 @@ def main():
     seed = 0
     rng = np.random.default_rng(seed)
 
-    print("Loading data and GloVe embeddings...")
-    X, y = load_glove_embeddings_and_data()
+    # Load data and GloVe embeddings
+    X, y = load_glove_train_data()
     print("Data shape:", X.shape, "Labels shape:", y.shape)
 
     X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=0.2, seed=seed)
