@@ -2,8 +2,8 @@
 
 ## Overview 
 
-This module provides an end-to-end pipeline for training and evaluating classical machine-learning models using **GloVe (Global Vectors for Word Representation)** word embeddings.
-GloVe converts each word into a dense numerical vector based on global co-occurrence statistics in a large corpus, producing representations that capture lexical similarity, semantic structure, and meaningful relationships between words.
+This module provides an end-to-end pipeline for training and evaluating classical machine-learning models using **GloVe (Global Vectors for Word Representation)** word embeddings. 
+GloVe converts each word into a dense numerical vector based on global co-occurrence statistics in a large corpus, producing representations that capture lexical similarity, semantic structure, and meaningful relationships between words.  
 In our project, these embeddings allow us to turn tweets into rich numerical features, enabling simple models to perform effective sentiment classification even with very short text inputs.
 
 
@@ -35,7 +35,33 @@ Embeddings are saved in `data/processed/`.
 
 ## Train Models
 
-Each script trains a classifier on GloVe-encoded tweets and stores the resulting model as a `.pkl` file in the results directory.
+Each script trains a classifier on GloVe-encoded tweets and stores the resulting model as a `.pkl` file in the saved models directory.
+
+- Logistic Regression
+```bash
+poetry run python -m tsc.models.glove.train_glove_logreg
+```
+- Random Forest (best performance)
+```bash
+poetry run python -m tsc.models.glove.train_glove_rf
+```
+- Linear SVM 
+```bash
+poetry run python -m tsc.models.glove.train_glove_logreg
+```
+
+## Generate predictions
+
+Use the unified prediction script to run any GloVe-based model:
+```bash
+poetry run python -m tsc.models.glove.predict_glove --model <model>
+```
+The `model` value can either be `rf`, `logreg` (by default) or `svm`. 
+
+
+## Best Model Performance
+
+Among the classical models trained with GloVe embeddings, the **Random Forest** classifier achieved the strongest results on our dataset, offering the best balance between accuracy and robustness.
 
 - Random Forest (best performance)
 ```bash
@@ -49,20 +75,6 @@ poetry run python -m tsc.models.glove.train_glove_logreg
 ```bash
 poetry run python -m tsc.models.glove.train_glove_logreg
 ```
-
-## Generate predictions
-
-Use the unified prediction script to run any GloVe-based model:
-```bash
-poetry run python -m tsc.models.glove.predict_glove --model <model>
-```
-The `model` value can either be `rf`, `logreg` or `svm`.
-
-
-## Best Model Performance
-
-Among the classical models trained with GloVe embeddings, the **Random Forest** classifier achieved the strongest results on our dataset, offering the best balance between accuracy and robustness.
-
 
 ## Folder Structure
 

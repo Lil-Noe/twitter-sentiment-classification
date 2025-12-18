@@ -6,7 +6,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 
 from tsc.utils.paths import TFIDF
-from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.preprocess.split_dataset import stratified_val_split
 from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -16,11 +16,12 @@ def main():
     val_ratio = 0.2
 
     X, y = load_tfidf_train_data()
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+
+    X_train, y_train, X_val, y_val = stratified_val_split(
         X, y, val_ratio=val_ratio, seed=seed
     )
 
-    # ---- TF-IDF preprocess (fit on train only) ----
+    # TF-IDF preprocess
     vectorizer = TfidfVectorizer(
         lowercase=False,
         tokenizer=str.split,
@@ -33,10 +34,10 @@ def main():
         max_features=300_000,
     )
 
-    X_tr_tfidf = vectorizer.fit_transform(X_tr)
+    X_train_tfidf = vectorizer.fit_transform(X_train)
     X_val_tfidf = vectorizer.transform(X_val)
 
-    # ---- Grid over C (same spirit as your other models) ----
+    # Grid over C
     C_list = np.logspace(-5, -2, 7)
 
     results = {}
@@ -56,7 +57,7 @@ def main():
             n_jobs=-1,
         )
 
-        clf.fit(X_tr_tfidf, y_tr)
+        clf.fit(X_train_tfidf, y_train)
         y_pred = clf.predict(X_val_tfidf)
 
         print(
@@ -77,15 +78,14 @@ def main():
             best_acc = acc
             best_cfg = C
 
-    # ---- Summary (same format as your example) ----
     print("\n=== Logistic Regression summary (validation) ===")
     for C, (acc, f1) in results.items():
         print(f"C={C:<10} | acc={acc:.4f} | F1={f1:.4f}")
 
     print(f"\nBest Logistic Regression: C={best_cfg} | acc={results[best_cfg][0]:.4f}")
 
-    # ---- Train final model on FULL data ----
-    print("\nTraining final TF-IDF + Logistic Regression on FULL dataset...")
+    # Train final model on full dataset
+    print("\nTraining final TF-IDF + Logistic Regression on full dataset...")
     X_all_tfidf = vectorizer.fit_transform(X)
 
     final_clf = LogisticRegression(

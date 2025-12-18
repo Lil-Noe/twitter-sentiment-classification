@@ -7,7 +7,7 @@ from sklearn.svm import LinearSVC
 import matplotlib.pyplot as plt
 
 from tsc.utils.paths import RESULTS, TFIDF
-from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.preprocess.split_dataset import stratified_val_split
 from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -30,7 +30,7 @@ def main():
     val_ratio = 0.2
 
     X, y = load_tfidf_train_data()
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+    X_train, y_train, X_val, y_val = stratified_val_split(
         X, y, val_ratio=val_ratio, seed=seed
     )
 
@@ -47,7 +47,7 @@ def main():
         max_features=300_000,
     )
 
-    X_tr_tfidf = vectorizer.fit_transform(X_tr)
+    X_train_tfidf = vectorizer.fit_transform(X_train)
     X_val_tfidf = vectorizer.transform(X_val)
 
     # LinearSVC tune: C (regularization)
@@ -65,7 +65,7 @@ def main():
         print(f"\n=== LinearSVC (C={C}) ===")
 
         clf = LinearSVC(C=C, class_weight=None)
-        clf.fit(X_tr_tfidf, y_tr)
+        clf.fit(X_train_tfidf, y_train)
         y_pred = clf.predict(X_val_tfidf)
 
         acc = accuracy(y_pred, y_val)
@@ -87,7 +87,7 @@ def main():
         f"\nBest LinearSVC: C={best_C} | acc={results[best_C][0]:.4f} | F1={results[best_C][1]:.4f}"
     )
 
-    # ===== Plot: C tuning curve =====
+    # Plot: C tuning curve
     Cs = np.array(sorted(results.keys()))
     accs = np.array([results[c][0] for c in Cs])
     f1s = np.array([results[c][1] for c in Cs])
@@ -125,7 +125,7 @@ def main():
             sublinear_tf=True,
             max_features=300_000,
         )
-        acc, f1 = run_once(X_tr, y_tr, X_val, y_val, vec, best_C)
+        acc, f1 = run_once(X_train, y_train, X_val, y_val, vec, best_C)
         ablation_results.append(("ngram_range", str(ngr), acc, f1))
 
     # Ablation 2: vocabulary size (max_features)
@@ -141,15 +141,15 @@ def main():
             sublinear_tf=True,
             max_features=k,
         )
-        acc, f1 = run_once(X_tr, y_tr, X_val, y_val, vec, best_C)
+        acc, f1 = run_once(X_train, y_train, X_val, y_val, vec, best_C)
         ablation_results.append(("max_features", str(k), acc, f1))
 
     print("\n--- Ablation results (validation) ---")
     for factor, setting, acc, f1 in ablation_results:
         print(f"{factor:12} | {setting:10} | acc={acc:.4f} | f1={f1:.4f}")
 
-    # Final train on full dataset (use your chosen final TF-IDF config)
-    print("\nTraining final TF-IDF + LinearSVC on FULL dataset...")
+    # Train final model on full dataset
+    print("\nTraining final TF-IDF + LinearSVC on full dataset...")
     final_vectorizer = TfidfVectorizer(
         lowercase=False,
         tokenizer=str.split,

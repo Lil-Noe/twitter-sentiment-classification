@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 
 from tsc.utils.paths import GLOVE, RESULTS
-from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.preprocess.split_dataset import stratified_val_split
 from tsc.models.glove.data import load_glove_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -23,30 +23,32 @@ def main():
     X, y = load_glove_train_data()
     print(f"Data shape: {X.shape} | Labels shape: {y.shape}")
 
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+    X_train, y_train, X_val, y_val = stratified_val_split(
         X, y, val_ratio=val_ratio, seed=seed
     )
-    print(f"Train shape: {X_tr.shape} | Validation shape: {X_val.shape}")
+    print(f"Train shape: {X_train.shape} | Validation shape: {X_val.shape}")
 
     if search_train_size is not None:
         rng = np.random.default_rng(seed)
 
-        tr_idx = rng.choice(len(X_tr), size=search_train_size, replace=False)
+        train_idx = rng.choice(len(X_train), size=search_train_size, replace=False)
         val_idx = rng.choice(len(X_val), size=search_val_size, replace=False)
 
-        X_tr_s = X_tr[tr_idx]
-        y_tr_s = y_tr[tr_idx]
+        X_train_s = X_train[train_idx]
+        y_train_s = y_train[train_idx]
         X_val_s = X_val[val_idx]
         y_val_s = y_val[val_idx]
 
-        print(f"Search-train shape: {X_tr_s.shape} | Search-val shape: {X_val_s.shape}")
+        print(
+            f"Search-train shape: {X_train_s.shape} | Search-val shape: {X_val_s.shape}"
+        )
         print(
             "Search-val label distribution:",
             np.mean(y_val_s == 1),
             np.mean(y_val_s == -1),
         )
     else:
-        X_tr_s, y_tr_s, X_val_s, y_val_s = X_tr, y_tr, X_val, y_val
+        X_train_s, y_train_s, X_val_s, y_val_s = X_train, y_train, X_val, y_val
 
     C_values = [1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2]
     losses = ["hinge", "squared_hinge"]
@@ -68,7 +70,7 @@ def main():
                 random_state=seed,
                 max_iter=5000,
             )
-            clf.fit(X_tr_s, y_tr_s)
+            clf.fit(X_train_s, y_train_s)
 
             y_pred = clf.predict(X_val_s)
 
