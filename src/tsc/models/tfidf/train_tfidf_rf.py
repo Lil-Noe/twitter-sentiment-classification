@@ -6,7 +6,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.ensemble import RandomForestClassifier
 
 from tsc.utils.paths import TFIDF
-from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.preprocess.split_dataset import stratified_val_split
 from tsc.models.tfidf.data import load_tfidf_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -16,14 +16,13 @@ def main():
     val_ratio = 0.2
 
     X, y = load_tfidf_train_data()
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(
+    X_train, y_train, X_val, y_val = stratified_val_split(
         X, y, val_ratio=val_ratio, seed=seed
     )
 
-    # ---- optional: subset to keep RF feasible ----
     max_train = 200_000
     max_val = 50_000
-    X_tr, y_tr = X_tr[:max_train], y_tr[:max_train]
+    X_train, y_train = X_train[:max_train], y_train[:max_train]
     X_val, y_val = X_val[:max_val], y_val[:max_val]
 
     vectorizer = TfidfVectorizer(
@@ -35,10 +34,10 @@ def main():
         min_df=2,
         max_df=0.95,
         sublinear_tf=True,
-        max_features=50_000,  # CRUCIAL for RF
+        max_features=50_000,
     )
 
-    X_tr_tfidf = vectorizer.fit_transform(X_tr)
+    X_train_tfidf = vectorizer.fit_transform(X_train)
     X_val_tfidf = vectorizer.transform(X_val)
 
     print(
@@ -54,7 +53,7 @@ def main():
     )
 
     print("\n=== RandomForest (TF-IDF) ===")
-    clf.fit(X_tr_tfidf, y_tr)
+    clf.fit(X_train_tfidf, y_train)
     y_pred = clf.predict(X_val_tfidf)
 
     print(
@@ -67,8 +66,8 @@ def main():
     print(f"Validation accuracy: {acc:.4f}")
     print(f"Validation F1-score: {f1:.4f}")
 
-    # train final on full (still limited features)
-    print("\nTraining final TF-IDF + RF on FULL dataset...")
+    # Train final model on full dataset
+    print("\nTraining final TF-IDF + RF on full dataset...")
     X_all_tfidf = vectorizer.fit_transform(X)
     final_rf = RandomForestClassifier(
         n_estimators=300,

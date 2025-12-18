@@ -123,6 +123,7 @@ project-2-mean_girls/
 │       │   │
 │       │   └── tfidf/
 │       │       ├── __init__.py
+│       │       ├── README.md
 │       │       ├── data.py
 │       │       ├── predict_tfidf.py
 │       │       ├── train_tfidf_logreg.py

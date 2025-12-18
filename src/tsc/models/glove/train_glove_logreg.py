@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 from tsc.utils.paths import GLOVE
-from tsc.preprocess.split_dataset import stratified_validation_set
+from tsc.preprocess.split_dataset import stratified_val_split
 from tsc.models.glove.data import load_glove_train_data
 from tsc.utils.metrics import accuracy, f1_score
 
@@ -16,8 +16,8 @@ def main():
     X, y = load_glove_train_data()
     print(f"Data shape: {X.shape} | Labels shape: {y.shape}")
 
-    X_tr, y_tr, X_val, y_val = stratified_validation_set(X, y, val_ratio=0.2, seed=0)
-    print(f"Train shape: {X_tr.shape} | Validation shape: {X_val.shape}")
+    X_train, y_train, X_val, y_val = stratified_val_split(X, y, val_ratio=0.2, seed=0)
+    print(f"Train shape: {X_train.shape} | Validation shape: {X_val.shape}")
 
     # Hyperparameter search (C) selection by accuracy
     C_values = np.logspace(-5, -2, 7)
@@ -36,7 +36,7 @@ def main():
             solver="liblinear",
             random_state=0,
         )
-        clf.fit(X_tr, y_tr)
+        clf.fit(X_train, y_train)
 
         y_pred = clf.predict(X_val)
         acc = accuracy(y_pred, y_val)
