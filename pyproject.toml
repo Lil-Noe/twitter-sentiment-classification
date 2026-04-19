@@ -1,7 +1,7 @@
 [project]
 name = "TSC"
 version = "0.1.0"
-description = "Tweet Sentiment Classification project, CS-433"
+description = "Twitter Sentiment Classification"
 authors = [
     {name = "Lilian Noé, mail = <lilian.noe@epfl.ch>"},
     {name = "Esther Barriol, mail = <esther.barriol@epfl.ch>"},

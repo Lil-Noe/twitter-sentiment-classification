@@ -14,8 +14,8 @@ This repo implements different Machine Learning models in order to achieve the b
 Clone the repository:
 
 ```bash
-git clone https://github.com/CS-433/project-2-mean_girls.git
-cd project-2-mean_girls
+git clone https://github.com/Lil-Noe/twitter-sentiment-classification.git
+cd twitter-sentiment-classification
 ```
 
 Install dependecies using [**Poetry**](docs/Poetry.md) from the **project root**:
@@ -76,7 +76,7 @@ This produces a `.csv` file in the `results/` folder, matching the AIcrowd submi
 ## Project Structure
 
 ```text
-project-2-mean_girls/
+twitter-sentiment-classification/
 ├── README.md
 ├── run.py
 ├── .gitignore
